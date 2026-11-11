@@ -187,7 +187,7 @@
     if (c && Oog) {
       var plaats = function (w, h) {
         if (w < 900) return { x: w * 0.66, y: h * 0.26, r: Math.min(w * 0.34, h * 0.17) };
-        return { x: w * 0.75, y: h * 0.5, r: Math.min(h * 0.3, w * 0.19) };
+        return { x: w * 0.79, y: h * 0.48, r: Math.min(h * 0.28, w * 0.16) };
       };
       var oog = new Oog(c, { zaad: c.getAttribute('data-zaad'), kleur: c.getAttribute('data-kleur'), klok: c.hasAttribute('data-klok'), pupil: ANIM ? 3 : 0.3, plaats: plaats }).start();
       volgers.push(oog);

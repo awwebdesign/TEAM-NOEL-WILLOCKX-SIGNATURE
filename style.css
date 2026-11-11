@@ -237,7 +237,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .kruimel a:hover { color: var(--ivoor); }
 .kruimel a::after { content: '/'; margin-left: .9rem; opacity: .5; }
 .kruimel [aria-current] { color: var(--ivoor); }
-.pkop-t { font-weight: 200; font-size: clamp(3rem, 8.2vw, 9.4rem); line-height: .92; letter-spacing: -.05em; max-width: 10em; }
+.pkop-t { font-weight: 200; font-size: clamp(3rem, 7.6vw, 8.8rem); line-height: .92; letter-spacing: -.05em; max-width: 6.6em; }
 .pkop-sub { max-width: 34rem; margin-top: 2rem; color: var(--op-d); font-size: 1.1rem; }
 @media (max-width: 899px) {
   .pkop { min-height: 88svh; }
