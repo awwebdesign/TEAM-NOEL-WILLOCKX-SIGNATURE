@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Contact · Team Noel-Willockx</title>
-<meta name="description" content="Neem contact op met Team Noel-Willockx: vraag een duif aan, plan een hokbezoek of zet je op de wachtlijst voor de jongen van 2027.">
+<meta name="description" content="Neem contact op met Team Noel-Willockx voor een vraag over een van onze duiven of over het hok.">
 <meta name="theme-color" content="#050a1f">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -13,165 +13,154 @@
 <meta property="og:locale" content="nl_BE">
 <meta property="og:site_name" content="Team Noel-Willockx">
 <meta property="og:title" content="Contact · Team Noel-Willockx">
-<meta property="og:description" content="Neem contact op met Team Noel-Willockx: vraag een duif aan, plan een hokbezoek of zet je op de wachtlijst voor de jongen van 2027.">
+<meta property="og:description" content="Neem contact op met Team Noel-Willockx voor een vraag over een van onze duiven of over het hok.">
+<meta property="og:image" content="images/ivan-en-eddy.webp">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=20261111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=20261201b">
 
 <script>
-/* js: scripts actief · anim: beweging toegestaan (bezoeker vraagt geen minder beweging; ?motion=1 dwingt beweging af) */
+/* js: scripts actief · anim: beweging toegestaan (?motion=1 dwingt beweging af)
+   eerste: eerste bezoek in deze sessie (intro) · binnen: komt van een andere pagina (doek gaat open) */
 (function (d) {
   d.classList.add('js');
   var dwing = /[?&]motion=1/.test(location.search);
   var rustig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !dwing;
   d.classList.add(rustig ? 'rustig' : 'anim');
+  if (rustig) return;
+  try {
+    if (sessionStorage.getItem('nw-ga')) { d.classList.add('binnen'); sessionStorage.removeItem('nw-ga'); }
+    else if (!sessionStorage.getItem('nw-gezien')) d.classList.add('eerste');
+  } catch (e) {}
 })(document.documentElement);
 </script>
 </head>
-<body class="">
+<body class="is-donker">
 <a class="skip" href="#main">Naar inhoud</a>
+
+<div class="doek" aria-hidden="true">
+  <div class="doek-in"><svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg><span>Team Noel-Willockx</span></div>
+</div>
 
 <header class="kop" id="kop">
   <a class="merk" href="index.html" aria-label="Team Noel-Willockx, naar de homepage">
-    <svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle class="merk-pupil" cx="20" cy="20" r="5"/></svg>
-    <span class="merk-naam"><small>Team</small>Noel-Willockx</span>
+    <svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg>
+    <span>Team Noel-Willockx</span>
   </a>
-
   <nav class="nav" aria-label="Hoofdnavigatie">
       <a href="index.html">Home</a>
       <a href="nieuws.html">Nieuws</a>
+      <a href="breeders.html">Breeders</a>
+      <a href="racers.html">Racers</a>
+      <a href="one-loft-racers.html">One Loft Racers</a>
+      <a href="strains.html">Strains</a>
       <a href="over-ons.html">Over ons</a>
-      <a href="bloedlijnen.html">Bloedlijnen</a>
-      <a href="duiven-te-koop.html">Duiven te koop</a>
-      <a href="uitslagen.html">Uitslagen</a>
-      <a href="referenties.html">Referenties</a>
       <a href="contact.html" aria-current="page">Contact</a>
   </nav>
-
-  <button class="menu-knop" id="menuKnop" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-woord">Menu</span><i></i><i></i></button>
+  <button class="menu-knop" id="menuKnop" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i><i></i></button>
 </header>
 
 <div class="menu" id="menu" hidden>
   <nav class="menu-nav" aria-label="Menu">
-      <a href="index.html" class="menu-a"><small>01</small><span>Home</span></a>
-      <a href="nieuws.html" class="menu-a"><small>02</small><span>Nieuws</span></a>
-      <a href="over-ons.html" class="menu-a"><small>03</small><span>Over ons</span></a>
-      <a href="bloedlijnen.html" class="menu-a"><small>04</small><span>Bloedlijnen</span></a>
-      <a href="duiven-te-koop.html" class="menu-a"><small>05</small><span>Duiven te koop</span></a>
-      <a href="uitslagen.html" class="menu-a"><small>06</small><span>Uitslagen</span></a>
-      <a href="referenties.html" class="menu-a"><small>07</small><span>Referenties</span></a>
-      <a href="contact.html" aria-current="page" class="menu-a"><small>08</small><span>Contact</span></a>
+      <a href="index.html" class="menu-a">Home</a>
+      <a href="nieuws.html" class="menu-a">Nieuws</a>
+      <a href="breeders.html" class="menu-a">Breeders</a>
+      <a href="racers.html" class="menu-a">Racers</a>
+      <a href="one-loft-racers.html" class="menu-a">One Loft Racers</a>
+      <a href="strains.html" class="menu-a">Strains</a>
+      <a href="over-ons.html" class="menu-a">Over ons</a>
+      <a href="contact.html" aria-current="page" class="menu-a">Contact</a>
   </nav>
-  <div class="menu-voet">
-    <p><span class="mono">Hokbezoek</span>Enkel op afspraak, ook op zaterdag</p>
-    <p><span class="mono">Bel</span><a href="tel:+32400000000">+32 400 00 00 00</a></p>
-    <p><span class="mono">Mail</span><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></p>
-  </div>
+  <p class="menu-voet"><a href="tel:+32400000000">+32 400 00 00 00</a><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></p>
 </div>
 
 <main id="main">
-<section class="pkop donker" aria-labelledby="pt">
-  <canvas class="pkop-oog" data-zaad="BE21-6130226" data-kleur="oranje" aria-hidden="true"></canvas>
-  <div class="omslag pkop-in">
-    <nav class="kruimel mono" aria-label="Kruimelpad" data-in><a href="index.html">Home</a><span aria-current="page">Contact</span></nav>
-    <h1 class="pkop-t" id="pt" data-split>Kom langs op het hok<span class="punt">.</span></h1>
-    <p class="pkop-sub" data-in>Een duif koop je niet van een foto. Maak een afspraak, neem ze in de hand en beslis dan.</p>
+<header class="pkop">
+  <div class="omslag">
+    <nav class="kruimel" aria-label="Kruimelpad" data-in><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact</span></nav>
+    <h1 class="pkop-t" data-split>Contact</h1>
+    <p class="pkop-sub" data-in>Een vraag over een van onze duiven of over het hok? Stuur ons een bericht, we antwoorden binnen twee werkdagen.</p>
   </div>
-</section>
+</header>
 
-<section class="sectie licht contact" aria-label="Contact opnemen">
-  <div class="omslag contact-in">
-    <div class="contact-form">
-      <h2 class="titel" data-split>Stuur een bericht</h2>
-      <p class="contact-intro" data-in>Stel je vraag of zeg welke duif je wil zien. We antwoorden binnen twee werkdagen.</p>
-
-      <form id="contactForm" class="form" action="contact.php" method="post" novalidate data-in>
-        <input type="text" name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="rij">
-          <label class="veld"><span>Naam</span><input type="text" name="name" autocomplete="name" required></label>
-          <label class="veld"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
-        </div>
-        <div class="rij">
-          <label class="veld"><span>Telefoon <em>(optioneel)</em></span><input type="tel" name="phone" autocomplete="tel"></label>
-          <label class="veld"><span>Waarover gaat het?</span>
-            <select name="subject" id="cSubject">
-              <option>Duif aankopen</option>
-              <option>Hokbezoek plannen</option>
-              <option>Wachtlijst jongen 2027</option>
-              <option>Andere vraag</option>
-            </select>
-          </label>
-        </div>
-        <label class="veld" id="cDuifWrap"><span>Welke duif?</span>
-          <select name="pigeon" id="cDuif"><option value="">Nog geen keuze</option></select>
-        </label>
-        <label class="veld"><span>Bericht</span><textarea name="message" rows="4" required></textarea></label>
-        <label class="akkoord"><input type="checkbox" name="consent" value="ja" required><span>Ik ga akkoord dat mijn gegevens gebruikt worden om mijn vraag te beantwoorden.</span></label>
-        <div class="form-eind">
-          <button class="knop knop-inkt" type="submit" data-magneet><span>Verstuur bericht</span></button>
-          <p class="form-noot" id="formNote" role="status" aria-live="polite"></p>
-        </div>
-      </form>
+<section class="omslag contact" aria-label="Contact opnemen">
+  <form id="contactForm" class="form" action="contact.php" method="post" novalidate data-in>
+    <input type="text" name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="rij">
+      <label class="veld"><span>Naam</span><input type="text" name="name" autocomplete="name" required></label>
+      <label class="veld"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
     </div>
+    <div class="rij">
+      <label class="veld"><span>Telefoon (optioneel)</span><input type="tel" name="phone" autocomplete="tel"></label>
+      <label class="veld"><span>Onderwerp</span>
+        <select name="subject" id="cSubject">
+          <option>Een vraag over een duif</option>
+          <option>Andere vraag</option>
+        </select>
+      </label>
+    </div>
+    <label class="veld" id="cDuifWrap"><span>Welke duif?</span>
+      <select name="pigeon" id="cDuif"><option value="">Kies een duif</option><optgroup label="Breeders"><option value="De Generaal (BE18-6032210)" data-id="breeder-de-generaal">De Generaal, BE18-6032210</option><option value="Schone Marie (BE19-6077154)" data-id="breeder-schone-marie">Schone Marie, BE19-6077154</option><option value="Oude Bourges (BE17-6090032)" data-id="breeder-oude-bourges">Oude Bourges, BE17-6090032</option><option value="Kleine Noel (BE20-6145519)" data-id="breeder-kleine-noel">Kleine Noel, BE20-6145519</option><option value="Stille Kracht (BE21-6130226)" data-id="breeder-stille-kracht">Stille Kracht, BE21-6130226</option><option value="Bliksem (BE20-6145603)" data-id="breeder-bliksem">Bliksem, BE20-6145603</option></optgroup><optgroup label="Racers"><option value="Kleine Bourges (BE25-6118842)" data-id="racer-kleine-bourges">Kleine Bourges, BE25-6118842</option><option value="Kapitein (BE22-6102800)" data-id="racer-kapitein">Kapitein, BE22-6102800</option><option value="Zesde Zin (BE22-6102877)" data-id="racer-zesde-zin">Zesde Zin, BE22-6102877</option><option value="Greta (BE22-6102941)" data-id="racer-greta">Greta, BE22-6102941</option><option value="Zomerkind (BE23-6055410)" data-id="racer-zomerkind">Zomerkind, BE23-6055410</option><option value="Zwarte Brive (BE21-6130098)" data-id="racer-zwarte-brive">Zwarte Brive, BE21-6130098</option></optgroup><optgroup label="One Loft Racers"><option value="Westwind (BE26-6041187)" data-id="one-loft-westwind">Westwind, BE26-6041187</option><option value="Noorderlicht (BE26-6041203)" data-id="one-loft-noorderlicht">Noorderlicht, BE26-6041203</option><option value="Kompas (BE25-6118907)" data-id="one-loft-kompas">Kompas, BE25-6118907</option><option value="Stormvogel (BE25-6118960)" data-id="one-loft-stormvogel">Stormvogel, BE25-6118960</option><option value="Vale Fien (BE26-6041312)" data-id="one-loft-vale-fien">Vale Fien, BE26-6041312</option></optgroup></select>
+    </label>
+    <label class="veld"><span>Bericht</span><textarea name="message" rows="5" required></textarea></label>
+    <label class="akkoord"><input type="checkbox" name="consent" value="ja" required><span>Ik ga akkoord dat mijn gegevens gebruikt worden om mijn vraag te beantwoorden.</span></label>
+    <div class="form-eind">
+      <button class="knop" type="submit">Verstuur bericht</button>
+      <p class="form-noot" id="formNote" role="status" aria-live="polite"></p>
+    </div>
+  </form>
 
-    <aside class="contact-direct" data-in>
-      <h2 class="label mono">Of rechtstreeks</h2>
-      <dl>
-        <div><dt class="mono">Bel</dt><dd><a href="tel:+32400000000">+32 400 00 00 00</a></dd></div>
-        <div><dt class="mono">Mail</dt><dd><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></dd></div>
-        <div><dt class="mono">Hok</dt><dd>Straat en nummer<br>Postcode Gemeente, België</dd></div>
-        <div><dt class="mono">Bezoek</dt><dd>Enkel op afspraak, ook op zaterdag</dd></div>
-      </dl>
-    </aside>
-  </div>
+  <aside class="contact-direct" data-in>
+    <h2>Rechtstreeks</h2>
+    <dl>
+      <div><dt>Telefoon</dt><dd><a href="tel:+32400000000">+32 400 00 00 00</a></dd></div>
+      <div><dt>E-mail</dt><dd><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></dd></div>
+      <div><dt>Adres</dt><dd>Straat en nummer<br>Postcode Gemeente, België</dd></div>
+    </dl>
+  </aside>
 </section>
 </main>
 
-<footer class="voet" id="voet">
-  <div class="voet-boven">
+<footer class="voet">
+  
+  <div class="omslag voet-raster">
     <div class="voet-merk">
-      <p class="voet-zin">Reisduiven uit bewezen bloedlijnen.<br>Snelheid, halve fond en fond.</p>
-      <a class="knop knop-licht" href="contact.html?onderwerp=bezoek" data-magneet><span>Plan een hokbezoek</span></a>
+      <a class="merk" href="index.html" aria-label="Team Noel-Willockx"><svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg><span>Team Noel-Willockx</span></a>
+      <p>Ivan en Eddy. Reisduiven uit vier bewezen lijnen, voor snelheid, halve fond en fond.</p>
     </div>
-    <nav class="voet-nav" aria-label="Voetnavigatie">
+    <nav class="voet-kol" aria-label="Duiven">
+      <h2>Duiven</h2>
+      <a href="breeders.html">Breeders</a>
+      <a href="racers.html">Racers</a>
+      <a href="one-loft-racers.html">One Loft Racers</a>
+      <a href="strains.html">Strains</a>
+    </nav>
+    <nav class="voet-kol" aria-label="Team">
+      <h2>Team</h2>
       <a href="index.html">Home</a>
       <a href="nieuws.html">Nieuws</a>
       <a href="over-ons.html">Over ons</a>
-      <a href="bloedlijnen.html">Bloedlijnen</a>
-      <a href="duiven-te-koop.html">Duiven te koop</a>
-      <a href="uitslagen.html">Uitslagen</a>
-      <a href="referenties.html">Referenties</a>
       <a href="contact.html" aria-current="page">Contact</a>
     </nav>
-    <address class="voet-info">
-      <dl>
-        <div><dt class="mono">Bel</dt><dd><a href="tel:+32400000000">+32 400 00 00 00</a></dd></div>
-        <div><dt class="mono">Mail</dt><dd><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></dd></div>
-        <div><dt class="mono">Hok</dt><dd>Straat en nummer<br>Postcode Gemeente, België</dd></div>
-        <div><dt class="mono">Bezoek</dt><dd>Enkel op afspraak, ook op zaterdag</dd></div>
-      </dl>
+    <address class="voet-kol">
+      <h2>Contact</h2>
+      <a href="tel:+32400000000">+32 400 00 00 00</a>
+      <a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a>
+      <span>Straat en nummer<br>Postcode Gemeente, België</span>
     </address>
   </div>
-  <p class="voet-woord" aria-hidden="true" data-woord>Noel-Willockx</p>
-  <div class="voet-eind mono">
+  <div class="omslag voet-eind">
     <span>© 2026 Team Noel-Willockx</span>
-    <span class="demo">Demo-ontwerp: namen, ringnummers, prijzen en uitslagen zijn voorbeeldinhoud.</span>
-    <a href="#kop" data-naar-boven>Terug naar boven</a>
+    <span>Conceptontwerp: namen, ringnummers en uitslagen zijn voorbeeldinhoud.</span>
+    <a href="#main" data-naar-boven>Naar boven</a>
   </div>
 </footer>
-
-<dialog class="dlg" id="dlg" aria-labelledby="dlgNaam">
-  <button class="dlg-x" type="button" id="dlgX" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></button>
-  <div class="dlg-in" id="dlgIn"></div>
-</dialog>
 
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
 <script defer src="vendor/lenis.min.js"></script>
-<script defer src="data.js?v=20261111"></script>
-<script defer src="oog.js?v=20261111"></script>
-<script defer src="main.js?v=20261111"></script>
+<script defer src="main.js?v=20261201b"></script>
 </body>
 </html>

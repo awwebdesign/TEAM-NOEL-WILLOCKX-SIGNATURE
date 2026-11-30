@@ -4,223 +4,360 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Team Noel-Willockx · Reisduiven te koop, bloedlijnen en uitslagen</title>
-<meta name="description" content="Team Noel-Willockx kweekt en speelt reisduiven op snelheid, halve fond en fond. Bekijk de duiven te koop, onze vier bloedlijnen en de uitslagen van dit seizoen.">
+<title>Team Noel-Willockx · Breeders, racers, one loft racers en strains</title>
+<meta name="description" content="Team Noel-Willockx, Ivan en Eddy, kweekt en speelt reisduiven op snelheid, halve fond en fond. Ontdek onze breeders, racers, one loft racers en strains.">
 <meta name="theme-color" content="#050a1f">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_BE">
 <meta property="og:site_name" content="Team Noel-Willockx">
-<meta property="og:title" content="Team Noel-Willockx · Gekweekt om thuis te komen">
-<meta property="og:description" content="Team Noel-Willockx kweekt en speelt reisduiven op snelheid, halve fond en fond. Bekijk de duiven te koop, onze vier bloedlijnen en de uitslagen van dit seizoen.">
+<meta property="og:title" content="Team Noel-Willockx · Ivan en Eddy">
+<meta property="og:description" content="Team Noel-Willockx, Ivan en Eddy, kweekt en speelt reisduiven op snelheid, halve fond en fond. Ontdek onze breeders, racers, one loft racers en strains.">
+<meta property="og:image" content="images/ivan-en-eddy.webp">
+<link rel="preload" as="image" href="images/ivan-en-eddy.webp">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=20261111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=20261201b">
 
 <script>
-/* js: scripts actief · anim: beweging toegestaan (bezoeker vraagt geen minder beweging; ?motion=1 dwingt beweging af) */
+/* js: scripts actief · anim: beweging toegestaan (?motion=1 dwingt beweging af)
+   eerste: eerste bezoek in deze sessie (intro) · binnen: komt van een andere pagina (doek gaat open) */
 (function (d) {
   d.classList.add('js');
   var dwing = /[?&]motion=1/.test(location.search);
   var rustig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !dwing;
   d.classList.add(rustig ? 'rustig' : 'anim');
+  if (rustig) return;
+  try {
+    if (sessionStorage.getItem('nw-ga')) { d.classList.add('binnen'); sessionStorage.removeItem('nw-ga'); }
+    else if (!sessionStorage.getItem('nw-gezien')) d.classList.add('eerste');
+  } catch (e) {}
 })(document.documentElement);
 </script>
 </head>
-<body class="is-home">
+<body class="is-home is-donker">
 <a class="skip" href="#main">Naar inhoud</a>
+
+<div class="doek" aria-hidden="true">
+  <div class="doek-in"><svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg><span>Team Noel-Willockx</span></div>
+</div>
 
 <header class="kop" id="kop">
   <a class="merk" href="index.html" aria-label="Team Noel-Willockx, naar de homepage">
-    <svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle class="merk-pupil" cx="20" cy="20" r="5"/></svg>
-    <span class="merk-naam"><small>Team</small>Noel-Willockx</span>
+    <svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg>
+    <span>Team Noel-Willockx</span>
   </a>
-
   <nav class="nav" aria-label="Hoofdnavigatie">
       <a href="index.html" aria-current="page">Home</a>
       <a href="nieuws.html">Nieuws</a>
+      <a href="breeders.html">Breeders</a>
+      <a href="racers.html">Racers</a>
+      <a href="one-loft-racers.html">One Loft Racers</a>
+      <a href="strains.html">Strains</a>
       <a href="over-ons.html">Over ons</a>
-      <a href="bloedlijnen.html">Bloedlijnen</a>
-      <a href="duiven-te-koop.html">Duiven te koop</a>
-      <a href="uitslagen.html">Uitslagen</a>
-      <a href="referenties.html">Referenties</a>
       <a href="contact.html">Contact</a>
   </nav>
-
-  <button class="menu-knop" id="menuKnop" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-woord">Menu</span><i></i><i></i></button>
+  <button class="menu-knop" id="menuKnop" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i><i></i></button>
 </header>
 
 <div class="menu" id="menu" hidden>
   <nav class="menu-nav" aria-label="Menu">
-      <a href="index.html" aria-current="page" class="menu-a"><small>01</small><span>Home</span></a>
-      <a href="nieuws.html" class="menu-a"><small>02</small><span>Nieuws</span></a>
-      <a href="over-ons.html" class="menu-a"><small>03</small><span>Over ons</span></a>
-      <a href="bloedlijnen.html" class="menu-a"><small>04</small><span>Bloedlijnen</span></a>
-      <a href="duiven-te-koop.html" class="menu-a"><small>05</small><span>Duiven te koop</span></a>
-      <a href="uitslagen.html" class="menu-a"><small>06</small><span>Uitslagen</span></a>
-      <a href="referenties.html" class="menu-a"><small>07</small><span>Referenties</span></a>
-      <a href="contact.html" class="menu-a"><small>08</small><span>Contact</span></a>
+      <a href="index.html" aria-current="page" class="menu-a">Home</a>
+      <a href="nieuws.html" class="menu-a">Nieuws</a>
+      <a href="breeders.html" class="menu-a">Breeders</a>
+      <a href="racers.html" class="menu-a">Racers</a>
+      <a href="one-loft-racers.html" class="menu-a">One Loft Racers</a>
+      <a href="strains.html" class="menu-a">Strains</a>
+      <a href="over-ons.html" class="menu-a">Over ons</a>
+      <a href="contact.html" class="menu-a">Contact</a>
   </nav>
-  <div class="menu-voet">
-    <p><span class="mono">Hokbezoek</span>Enkel op afspraak, ook op zaterdag</p>
-    <p><span class="mono">Bel</span><a href="tel:+32400000000">+32 400 00 00 00</a></p>
-    <p><span class="mono">Mail</span><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></p>
-  </div>
+  <p class="menu-voet"><a href="tel:+32400000000">+32 400 00 00 00</a><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></p>
 </div>
 
 <main id="main">
-<!-- ============================ KOP: het oog ============================ -->
-<section class="held" id="held" aria-labelledby="held-t">
-  <canvas class="held-oog" id="heldOog" aria-hidden="true"></canvas>
-  <div class="held-in">
-    <p class="held-boven mono" data-in>Reisduiven · snelheid, halve fond en fond</p>
-    <h1 class="held-t" id="held-t" data-split>Gekweekt<br> om thuis<br> te komen<span class="punt">.</span></h1>
-    <div class="held-onder">
-      <p class="held-lead" data-in>Vier bloedlijnen die zich elk seizoen opnieuw bewijzen in de mand. Geselecteerd op de klok, niet op papier.</p>
-      <div class="held-cta" data-in>
-        <a class="knop knop-licht" href="duiven-te-koop.html" data-wijd data-magneet><span>Bekijk duiven te koop</span></a>
-        <a class="pijl" href="bloedlijnen.html">De bloedlijnen</a>
+<section class="held" aria-labelledby="held-t">
+  <div class="held-pin">
+    <div class="omslag held-boven">
+      <p class="held-zin" data-held>Ivan en Eddy kweken en spelen reisduiven op snelheid, halve fond en fond.</p>
+      <a class="lijnlink held-link" href="breeders.html" data-held>Ontdek de breeders</a>
+    </div>
+    <h1 class="held-woord" id="held-t"><span class="sr">Team </span><span class="held-letters" data-woord>Noel-Willockx</span></h1>
+    <figure class="held-kader">
+      <img src="images/ivan-en-eddy.webp" alt="Ivan en Eddy van Team Noel-Willockx met een duif in de hand" width="960" height="960" fetchpriority="high">
+      <figcaption class="held-onthul"><span>Twee liefhebbers,</span><span>één hok.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="nieuws-sectie licht" id="nieuws" aria-labelledby="nieuws-t">
+  <div class="omslag">
+    <div class="rubriek-kop">
+      <div>
+        <h2 class="titel" id="nieuws-t" data-split>Nieuws</h2>
+        <p class="rubriek-intro" data-in>Kweek, vluchten en one loft races: het laatste van het hok.</p>
       </div>
+      <div class="rubriek-acties" data-in><a class="lijnlink" href="nieuws.html">Alle berichten</a></div>
     </div>
-  </div>
-  <p class="held-bijschrift mono" aria-hidden="true"><span>Oog van De Generaal</span><span>BE18-6032210 · oranje</span></p>
-  <dl class="held-klok mono">
-    <div><dt>Lossing</dt><dd>Bourges 07:15</dd></div>
-    <div><dt>Afstand</dt><dd>462 km</dd></div>
-    <div><dt>Op het hok</dt><dd><time id="klok">--:--:--</time></dd></div>
-  </dl>
-  <p class="held-scroll mono" aria-hidden="true"><i></i>Scroll</p>
-</section>
-
-<!-- ============================ MANIFEST ============================ -->
-<section class="manifest donker" aria-labelledby="man-t">
-  <div class="omslag">
-    <h2 class="label mono" id="man-t" data-in>Twee namen, één hok</h2>
-    <p class="manifest-t" data-scrub>Wat begon als twee liefhebbers met elk een eigen kolonie, is vandaag één team met één doel: duiven kweken die vroeg vallen, week na week. Wat niet presteert, kweekt bij ons niet.</p>
-    <a class="pijl" href="over-ons.html" data-in>Maak kennis met het team</a>
-  </div>
-
-  <dl class="cijfers">
-    <div data-in><dt>Eerste prijzen in 2026</dt><dd><span data-tel="31">31</span></dd></div>
-    <div data-in><dt>Kweekkoppels op het hok</dt><dd><span data-tel="24">24</span></dd></div>
-    <div data-in><dt>Duiven in concours op Nat. Châteauroux, wij 7e</dt><dd><span data-tel="12406">12 406</span></dd></div>
-    <div data-in><dt>Kilometer, onze verste prijs</dt><dd><span data-tel="730">730</span></dd></div>
-  </dl>
-</section>
-
-<!-- ============================ BLOEDLIJNEN: horizontaal ============================ -->
-<section class="lijnen donker" id="lijnen" aria-labelledby="lijnen-t">
-  <div class="lijnen-pin">
-    <header class="lijnen-kop omslag">
-      <h2 class="titel" id="lijnen-t" data-split>Vier lijnen, bewezen in de mand</h2>
-      <p class="lijnen-teller mono" aria-hidden="true"><span id="lijnNu">01</span> / 04</p>
-    </header>
-    <div class="lijnen-spoor" id="lijnSpoor"></div>
-    <div class="lijnen-balk" aria-hidden="true"><i id="lijnBalk"></i></div>
+    <ul class="berichten" role="list">
+      <li data-in>
+        <a class="bericht" href="nieuws.html#winterkweek-2026">
+          <time datetime="2026-11-02">2 november 2026</time>
+          <span class="bericht-titel">Winterkweek gestart: twaalf koppels zitten samen</span>
+          <span class="bericht-intro">De kweekhokken zijn ontsmet, de schotels liggen klaar. Dit jaar zetten we 'De Generaal' voor het eerst tegen een dochter van 'Oude Bourges'.</span>
+          <span class="bericht-meer">Lees verder <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+        </a>
+      </li>
+      <li data-in>
+        <a class="bericht" href="nieuws.html#westwind-portugal">
+          <time datetime="2026-10-18">18 oktober 2026</time>
+          <span class="bericht-titel">Westwind 9e in de finale in Portugal</span>
+          <span class="bericht-intro">Ons jong van De Generaal × Schone Marie haalt de top 10 tegen 2 140 duiven.</span>
+          <span class="bericht-meer">Lees verder <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+        </a>
+      </li>
+      <li data-in>
+        <a class="bericht" href="nieuws.html#seizoen-in-cijfers">
+          <time datetime="2026-09-27">27 september 2026</time>
+          <span class="bericht-titel">Het seizoen in cijfers: 31 eerste prijzen</span>
+          <span class="bericht-intro">Van Quiévrain tot Châteauroux: acht vluchten op provinciaal of nationaal niveau.</span>
+          <span class="bericht-meer">Lees verder <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
 
-<!-- ============================ AANBOD ============================ -->
-<section class="sectie licht aanbod" aria-labelledby="koop-t">
-  <header class="sectie-kop omslag">
-    <p class="label mono" data-in>Nieuw in het aanbod</p>
-    <h2 class="titel" id="koop-t" data-split>Elke duif met haar eigen oog en stamboom</h2>
-    <div class="sectie-zij" data-in>
-      <p>Elke duif die we aanbieden komt uit ouders die het in de mand al bewezen hebben. Klik een duif open voor haar stamboom.</p>
-      <a class="pijl" href="duiven-te-koop.html">Alle duiven te koop</a>
+<section class="rubriek donker" id="breeders" aria-labelledby="r-breeders">
+  <div class="omslag rubriek-kop">
+    <div>
+      <h2 class="titel" id="r-breeders" data-split>Breeders</h2>
+      <p class="rubriek-intro" data-in>De duiven op ons kweekhok. Elk van hen heeft het eerst zelf bewezen in de mand, daarna in hun jongen.</p>
     </div>
-  </header>
-  <div class="duiven omslag" id="uitgelicht" data-max="4"></div>
-</section>
-
-<!-- ============================ UITSLAGEN ============================ -->
-<section class="sectie donker uitslagen" aria-labelledby="uit-t">
-  <header class="sectie-kop omslag">
-    <p class="label mono" data-in>Seizoen 2026</p>
-    <h2 class="titel" id="uit-t" data-split>De klok liegt niet</h2>
-    <div class="sectie-zij" data-in>
-      <p>Onze prijzen per vlucht, met het aantal duiven in concours. Geen dubbelingen meegeteld.</p>
-      <a class="pijl" href="uitslagen.html">Alle uitslagen</a>
-    </div>
-  </header>
-  <div class="omslag">
-    <div class="lat" id="lat" aria-label="Afstand van de lossingsplaatsen tot het hok"></div>
-    <ol class="bord" id="bord" data-max="5" aria-label="Laatste vluchten"></ol>
-  </div>
-</section>
-
-<!-- ============================ NIEUWS ============================ -->
-<section class="sectie licht nieuws" aria-labelledby="nieuws-t">
-  <header class="sectie-kop omslag">
-    <p class="label mono" data-in>Logboek</p>
-    <h2 class="titel" id="nieuws-t" data-split>Vers van het hok</h2>
-    <div class="sectie-zij" data-in>
-      <a class="pijl" href="nieuws.html">Al het nieuws</a>
-    </div>
-  </header>
-  <ol class="berichten omslag" id="nieuwsKort" data-max="4"></ol>
-</section>
-
-<!-- ============================ UITNODIGING ============================ -->
-<section class="uitnodiging donker" aria-labelledby="cta-t">
-  <canvas class="uitnodiging-oog" id="ctaOog" aria-hidden="true"></canvas>
-  <div class="omslag uitnodiging-in">
-    <p class="label mono" data-in>Hokbezoek</p>
-    <h2 class="groot" id="cta-t" data-split>Een duif koop je niet van een foto<span class="punt">.</span></h2>
-    <div class="uitnodiging-zij" data-in>
-      <p>Maak een afspraak, neem ze in de hand en beslis dan. Hokbezoek kan elke dag, ook op zaterdag.</p>
-      <a class="knop knop-iris" href="contact.html?onderwerp=bezoek" data-magneet><span>Plan een hokbezoek</span></a>
+    <div class="rubriek-acties" data-in>
+      <a class="lijnlink" href="breeders.html">All breeders</a>
+      <span class="pijlen">
+        <button class="pijlknop" type="button" data-vorige aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="pijlknop" type="button" data-volgende aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </span>
     </div>
   </div>
+  <div class="slider" data-slider tabindex="0" aria-label="Breeders">
+    <ul class="slider-spoor" role="list">
+      <li class="slider-item" data-in><a class="kaart" href="breeder-de-generaal.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">De Generaal</span>
+  <span class="kaart-meta">BE18-6032210 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="breeder-schone-marie.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Schone Marie</span>
+  <span class="kaart-meta">BE19-6077154 · Duivin</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="breeder-oude-bourges.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Oude Bourges</span>
+  <span class="kaart-meta">BE17-6090032 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="breeder-kleine-noel.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Kleine Noel</span>
+  <span class="kaart-meta">BE20-6145519 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="breeder-stille-kracht.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Stille Kracht</span>
+  <span class="kaart-meta">BE21-6130226 · Duivin</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="breeder-bliksem.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Bliksem</span>
+  <span class="kaart-meta">BE20-6145603 · Doffer</span>
+</a></li>
+    </ul>
+  </div>
+  <div class="omslag"><div class="slider-balk" aria-hidden="true"><i data-balk></i></div></div>
+</section>
+<section class="rubriek licht" id="racers" aria-labelledby="r-racers">
+  <div class="omslag rubriek-kop">
+    <div>
+      <h2 class="titel" id="r-racers" data-split>Racers</h2>
+      <p class="rubriek-intro" data-in>De ploeg die elk weekend in de mand gaat, van Quiévrain tot Limoges. Geselecteerd op de klok, niet op papier.</p>
+    </div>
+    <div class="rubriek-acties" data-in>
+      <a class="lijnlink" href="racers.html">All racers</a>
+      <span class="pijlen">
+        <button class="pijlknop" type="button" data-vorige aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="pijlknop" type="button" data-volgende aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </span>
+    </div>
+  </div>
+  <div class="slider" data-slider tabindex="0" aria-label="Racers">
+    <ul class="slider-spoor" role="list">
+      <li class="slider-item" data-in><a class="kaart" href="racer-kleine-bourges.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Kleine Bourges</span>
+  <span class="kaart-meta">BE25-6118842 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="racer-kapitein.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Kapitein</span>
+  <span class="kaart-meta">BE22-6102800 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="racer-zesde-zin.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Zesde Zin</span>
+  <span class="kaart-meta">BE22-6102877 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="racer-greta.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Greta</span>
+  <span class="kaart-meta">BE22-6102941 · Duivin</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="racer-zomerkind.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Zomerkind</span>
+  <span class="kaart-meta">BE23-6055410 · Duivin</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="racer-zwarte-brive.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Zwarte Brive</span>
+  <span class="kaart-meta">BE21-6130098 · Doffer</span>
+</a></li>
+    </ul>
+  </div>
+  <div class="omslag"><div class="slider-balk" aria-hidden="true"><i data-balk></i></div></div>
+</section>
+<section class="rubriek donker" id="oneloft" aria-labelledby="r-oneloft">
+  <div class="omslag rubriek-kop">
+    <div>
+      <h2 class="titel" id="r-oneloft" data-split>One Loft Racers</h2>
+      <p class="rubriek-intro" data-in>Onze duiven op neutraal terrein: zelfde hok, zelfde verzorging, enkel de duif telt.</p>
+    </div>
+    <div class="rubriek-acties" data-in>
+      <a class="lijnlink" href="one-loft-racers.html">All one loft racers</a>
+      <span class="pijlen">
+        <button class="pijlknop" type="button" data-vorige aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="pijlknop" type="button" data-volgende aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </span>
+    </div>
+  </div>
+  <div class="slider" data-slider tabindex="0" aria-label="One Loft Racers">
+    <ul class="slider-spoor" role="list">
+      <li class="slider-item" data-in><a class="kaart" href="one-loft-westwind.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Westwind</span>
+  <span class="kaart-meta">BE26-6041187 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="one-loft-noorderlicht.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Noorderlicht</span>
+  <span class="kaart-meta">BE26-6041203 · Duivin</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="one-loft-kompas.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Kompas</span>
+  <span class="kaart-meta">BE25-6118907 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="one-loft-stormvogel.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Stormvogel</span>
+  <span class="kaart-meta">BE25-6118960 · Doffer</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="one-loft-vale-fien.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Vale Fien</span>
+  <span class="kaart-meta">BE26-6041312 · Duivin</span>
+</a></li>
+    </ul>
+  </div>
+  <div class="omslag"><div class="slider-balk" aria-hidden="true"><i data-balk></i></div></div>
+</section>
+<section class="rubriek licht" id="strains" aria-labelledby="r-strains">
+  <div class="omslag rubriek-kop">
+    <div>
+      <h2 class="titel" id="r-strains" data-split>Strains</h2>
+      <p class="rubriek-intro" data-in>Vier lijnen, elk genoemd naar de duif waarmee ze begon. Samen vormen ze de basis van het hok.</p>
+    </div>
+    <div class="rubriek-acties" data-in>
+      <a class="lijnlink" href="strains.html">All strains</a>
+      <span class="pijlen">
+        <button class="pijlknop" type="button" data-vorige aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="pijlknop" type="button" data-volgende aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </span>
+    </div>
+  </div>
+  <div class="slider" data-slider tabindex="0" aria-label="Strains">
+    <ul class="slider-spoor" role="list">
+      <li class="slider-item" data-in><a class="kaart" href="strain-generaal.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">De Generaal</span>
+  <span class="kaart-meta">Halve fond</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="strain-marie.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Schone Marie</span>
+  <span class="kaart-meta">Snelheid en halve fond</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="strain-bourges.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Oude Bourges</span>
+  <span class="kaart-meta">Fond</span>
+</a></li>
+      <li class="slider-item" data-in><a class="kaart" href="strain-noel.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-naam">Kleine Noel</span>
+  <span class="kaart-meta">Jonge duiven en one loft races</span>
+</a></li>
+    </ul>
+  </div>
+  <div class="omslag"><div class="slider-balk" aria-hidden="true"><i data-balk></i></div></div>
 </section>
 </main>
 
-<footer class="voet" id="voet">
-  <div class="voet-boven">
+<footer class="voet">
+  <div class="omslag voet-groot">
+    <p class="voet-vraag" data-split>Een vraag over een van onze duiven?</p>
+    <a class="voet-cta" href="contact.html"><span>Neem contact op</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 38 10M16 10h22v22" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+  </div>
+  <div class="omslag voet-raster">
     <div class="voet-merk">
-      <p class="voet-zin">Reisduiven uit bewezen bloedlijnen.<br>Snelheid, halve fond en fond.</p>
-      <a class="knop knop-licht" href="contact.html?onderwerp=bezoek" data-magneet><span>Plan een hokbezoek</span></a>
+      <a class="merk" href="index.html" aria-label="Team Noel-Willockx"><svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg><span>Team Noel-Willockx</span></a>
+      <p>Ivan en Eddy. Reisduiven uit vier bewezen lijnen, voor snelheid, halve fond en fond.</p>
     </div>
-    <nav class="voet-nav" aria-label="Voetnavigatie">
+    <nav class="voet-kol" aria-label="Duiven">
+      <h2>Duiven</h2>
+      <a href="breeders.html">Breeders</a>
+      <a href="racers.html">Racers</a>
+      <a href="one-loft-racers.html">One Loft Racers</a>
+      <a href="strains.html">Strains</a>
+    </nav>
+    <nav class="voet-kol" aria-label="Team">
+      <h2>Team</h2>
       <a href="index.html" aria-current="page">Home</a>
       <a href="nieuws.html">Nieuws</a>
       <a href="over-ons.html">Over ons</a>
-      <a href="bloedlijnen.html">Bloedlijnen</a>
-      <a href="duiven-te-koop.html">Duiven te koop</a>
-      <a href="uitslagen.html">Uitslagen</a>
-      <a href="referenties.html">Referenties</a>
       <a href="contact.html">Contact</a>
     </nav>
-    <address class="voet-info">
-      <dl>
-        <div><dt class="mono">Bel</dt><dd><a href="tel:+32400000000">+32 400 00 00 00</a></dd></div>
-        <div><dt class="mono">Mail</dt><dd><a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a></dd></div>
-        <div><dt class="mono">Hok</dt><dd>Straat en nummer<br>Postcode Gemeente, België</dd></div>
-        <div><dt class="mono">Bezoek</dt><dd>Enkel op afspraak, ook op zaterdag</dd></div>
-      </dl>
+    <address class="voet-kol">
+      <h2>Contact</h2>
+      <a href="tel:+32400000000">+32 400 00 00 00</a>
+      <a href="mailto:info@teamnoelwillockx.be">info@teamnoelwillockx.be</a>
+      <span>Straat en nummer<br>Postcode Gemeente, België</span>
     </address>
   </div>
-  <p class="voet-woord" aria-hidden="true" data-woord>Noel-Willockx</p>
-  <div class="voet-eind mono">
+  <div class="omslag voet-eind">
     <span>© 2026 Team Noel-Willockx</span>
-    <span class="demo">Demo-ontwerp: namen, ringnummers, prijzen en uitslagen zijn voorbeeldinhoud.</span>
-    <a href="#kop" data-naar-boven>Terug naar boven</a>
+    <span>Conceptontwerp: namen, ringnummers en uitslagen zijn voorbeeldinhoud.</span>
+    <a href="#main" data-naar-boven>Naar boven</a>
   </div>
 </footer>
-
-<dialog class="dlg" id="dlg" aria-labelledby="dlgNaam">
-  <button class="dlg-x" type="button" id="dlgX" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></button>
-  <div class="dlg-in" id="dlgIn"></div>
-</dialog>
 
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
 <script defer src="vendor/lenis.min.js"></script>
-<script defer src="data.js?v=20261111"></script>
-<script defer src="oog.js?v=20261111"></script>
-<script defer src="main.js?v=20261111"></script>
+<script defer src="main.js?v=20261201b"></script>
 </body>
 </html>

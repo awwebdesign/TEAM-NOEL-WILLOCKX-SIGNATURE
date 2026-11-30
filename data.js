@@ -1,254 +1,280 @@
 /* ==========================================================================
    Team Noel-Willockx · inhoud
    --------------------------------------------------------------------------
-   DEMO-INHOUD: alle duiven, ringnummers, prijzen, uitslagen, referenties en
-   nieuwsberichten hieronder zijn voorbeelden. Vervang ze door echte gegevens.
+   DEMO-INHOUD: alle duiven, ringnummers, uitslagen en nieuwsberichten
+   hieronder zijn voorbeelden. Vervang ze door echte gegevens en draai daarna
+   `node build.mjs`: dat schrijft de overzichten en een pagina per duif.
 
-   Een duif toevoegen = één blok kopiëren in `duiven`.
-   Heb je een studiofoto? Zet het pad in `foto` (bv. "images/mistral.webp",
-   witte of lichtgrijze achtergrond). Zonder foto tekent de site de duif zelf
-   op basis van `kleur` en `oog`.
+   Vier rubrieken, elk met een slider op de homepage en een eigen overzicht:
+     breeders  · kweekduiven      → breeders.html        + breeder-<id>.html
+     racers    · vliegers          → racers.html          + racer-<id>.html
+     oneloft   · one loft racers   → one-loft-racers.html + one-loft-<id>.html
+     strains   · bloedlijnen       → strains.html         + strain-<id>.html
 
-   kleur : blauwband | schalie | donker | schimmel | vaal | witpen
-   oog   : oranje | rood | parel | geel
+   Per duif:
+     foto  : pad naar de foto (leeg = standaardFoto hieronder)
+     video : pad of URL naar een .mp4 (leeg = "video volgt")
+     vader / moeder zijn optioneel
    ========================================================================== */
 window.NW_DATA = {
 
-  vlucht: { lossing: 'Bourges', uur: '07:15', km: 462, snelheid: 1412 },
+  standaardFoto: 'images/duif.webp',
+  teamFoto: 'images/ivan-en-eddy.webp',
 
-  lijnen: [
+  rubrieken: {
+    breeders: {
+      titel: 'Breeders', enkel: 'Breeder', label: 'Kweekduiven', pad: 'breeders.html', prefix: 'breeder-',
+      intro: 'De duiven op ons kweekhok. Elk van hen heeft het eerst zelf bewezen in de mand, daarna in hun jongen.',
+      alle: 'All breeders'
+    },
+    racers: {
+      titel: 'Racers', enkel: 'Racer', label: 'Vliegers', pad: 'racers.html', prefix: 'racer-',
+      intro: 'De ploeg die elk weekend in de mand gaat, van Quiévrain tot Limoges. Geselecteerd op de klok, niet op papier.',
+      alle: 'All racers'
+    },
+    oneloft: {
+      titel: 'One Loft Racers', enkel: 'One Loft Racer', label: 'One loft races', pad: 'one-loft-racers.html', prefix: 'one-loft-',
+      intro: 'Onze duiven op neutraal terrein: zelfde hok, zelfde verzorging, enkel de duif telt.',
+      alle: 'All one loft racers'
+    },
+    strains: {
+      titel: 'Strains', enkel: 'Strain', label: 'Bloedlijnen', pad: 'strains.html', prefix: 'strain-',
+      intro: 'Vier lijnen, elk genoemd naar de duif waarmee ze begon. Samen vormen ze de basis van het hok.',
+      alle: 'All strains'
+    }
+  },
+
+  breeders: [
     {
-      id: 'generaal',
-      naam: 'De Generaal',
-      ring: 'BE18-6032210',
-      discipline: 'Halve fond',
-      kleur: 'blauwband', oog: 'oranje', geslacht: 'doffer',
-      intro: 'Onze stamdoffer. Zelf drie keer bij de eerste tien provinciaal, en als kweker nog beter dan als vlieger.',
-      palmares: [
-        'Vader en grootvader van 14 eerste-prijswinnaars',
-        '1e Prov. Melun · 3 204 duiven',
-        '4e Nat. Zone Bourges · 6 118 duiven'
-      ]
+      id: 'de-generaal', naam: 'De Generaal', ring: 'BE18-6032210', geslacht: 'doffer', kleur: 'Blauwband', oog: 'Oranje', jaar: 2018, lijn: 'generaal',
+      kort: 'Onze stamdoffer. Vader en grootvader van 14 eerste-prijswinnaars.',
+      tekst: ['Zelf drie keer bij de eerste tien provinciaal, en als kweker nog beter dan als vlieger. Zijn jongen vallen vroeg op de halve fond en houden dat jaren vol.',
+        'We koppelen hem elk jaar aan een duivin uit een andere lijn. Zo blijft zijn snelheid in het hok, zonder dat de lijn te nauw wordt.'],
+      palmares: ['Vader en grootvader van 14 eerste-prijswinnaars', '1e Prov. Melun · 3 204 duiven', '4e Nat. Zone Bourges · 6 118 duiven'],
+      vader: { naam: 'Rik', ring: 'BE14-6011902' }, moeder: { naam: 'Blauwe Melun', ring: 'BE15-6020345' },
+      foto: '', video: ''
     },
     {
-      id: 'marie',
-      naam: 'Schone Marie',
-      ring: 'BE19-6077154',
-      discipline: 'Snelheid & halve fond',
-      kleur: 'schalie', oog: 'rood', geslacht: 'duivin',
-      intro: 'Zes eerste prijzen in twee seizoenen. Haar dochters vallen vroeg van Quiévrain tot Melun.',
-      palmares: [
-        '6 × 1e prijs, zonder dubbelingen',
-        '1e Asduif Snelheid Verbond 2021',
-        'Moeder van 2e Prov. Asduif Jongen 2024'
-      ]
+      id: 'schone-marie', naam: 'Schone Marie', ring: 'BE19-6077154', geslacht: 'duivin', kleur: 'Schalie', oog: 'Rood', jaar: 2019, lijn: 'marie',
+      kort: 'Zes eerste prijzen in twee seizoenen. Haar dochters vallen vroeg.',
+      tekst: ['Een kleine, harde duivin met een opvallend rijk oog. Ze vloog zes keer eerste zonder dubbelingen, van Quiévrain tot Melun.',
+        'Op het kweekhok geeft ze vooral sterke duivinnen. Drie van haar dochters staan zelf al op het kweekhok.'],
+      palmares: ['6 × 1e prijs, zonder dubbelingen', '1e Asduif Snelheid Verbond 2021', 'Moeder van 2e Prov. Asduif Jongen 2024'],
+      vader: { naam: 'Bliksem', ring: 'BE17-6044120' }, moeder: { naam: 'Greet', ring: 'BE16-6031877' },
+      foto: '', video: ''
     },
     {
-      id: 'bourges',
-      naam: 'Oude Bourges',
-      ring: 'BE17-6090032',
-      discipline: 'Fond',
-      kleur: 'donker', oog: 'rood', geslacht: 'doffer',
-      intro: 'De lijn voor wie verder wil. Hard weer, kopwind, 500 kilometer en meer: dan komen deze duiven boven.',
-      palmares: [
-        '1e Prov. Bourges · 4 812 duiven',
-        '7e Nat. Châteauroux · 12 406 duiven',
-        'Grootvader van 3e Nat. Asduif Fond 2025'
-      ]
+      id: 'oude-bourges', naam: 'Oude Bourges', ring: 'BE17-6090032', geslacht: 'doffer', kleur: 'Donker', oog: 'Rood', jaar: 2017, lijn: 'bourges',
+      kort: 'De fonddoffer. Hard weer, kopwind, 500 kilometer en meer.',
+      tekst: ['Hij won Bourges provinciaal tegen 4 812 duiven en werd 7e nationaal op Châteauroux. Daarna ging hij meteen naar het kweekhok.',
+        'Zijn kleinzonen vliegen nog altijd vooraan als het zwaar wordt.'],
+      palmares: ['1e Prov. Bourges · 4 812 duiven', '7e Nat. Châteauroux · 12 406 duiven', 'Grootvader van 3e Nat. Asduif Fond 2025'],
+      vader: { naam: 'Zwarte Fond', ring: 'BE13-6070021' }, moeder: { naam: 'Limoges-duivin', ring: 'BE14-6088410' },
+      foto: '', video: ''
     },
     {
-      id: 'noel',
-      naam: 'Kleine Noel',
-      ring: 'BE20-6145519',
-      discipline: 'Jonge duiven',
-      kleur: 'schimmel', oog: 'geel', geslacht: 'doffer',
-      intro: 'Klein van stuk, vroeg rijp. Zijn jongen presteren al in hun geboortejaar, ook op andere hokken.',
-      palmares: [
-        '1e Asduif Jongen Verbond 2020',
-        'Vader van 5 × 1e prijs bij de jongen',
-        'Nakomelingen in de top 20 van twee one loft races'
-      ]
+      id: 'kleine-noel', naam: 'Kleine Noel', ring: 'BE20-6145519', geslacht: 'doffer', kleur: 'Schimmel', oog: 'Geel', jaar: 2020, lijn: 'noel',
+      kort: 'Klein van stuk, vroeg rijp. Zijn jongen presteren al in hun geboortejaar.',
+      tekst: ['Asduif bij de jongen in zijn eerste jaar. Sindsdien is hij de vader van de meeste vroege jongen op het hok.',
+        'Ook op andere hokken: nakomelingen haalden twee keer de top 20 van een one loft race.'],
+      palmares: ['1e Asduif Jongen Verbond 2020', 'Vader van 5 × 1e prijs bij de jongen', 'Nakomelingen in de top 20 van twee one loft races'],
+      vader: { naam: 'Witoog', ring: 'BE17-6102233' }, moeder: { naam: 'Schimmelke', ring: 'BE18-6015590' },
+      foto: '', video: ''
+    },
+    {
+      id: 'stille-kracht', naam: 'Stille Kracht', ring: 'BE21-6130226', geslacht: 'duivin', kleur: 'Donker', oog: 'Oranje', jaar: 2021, lijn: 'bourges',
+      kort: 'Moeder van de 3e Nationaal Asduif Fond 2025.',
+      tekst: ['Dochter van De Generaal uit een fondduivin. Ze verbindt de snelheid van de ene lijn met de hardheid van de andere.',
+        'Gekoppeld aan Oude Bourges gaf ze Kleine Bourges, die nu zelf in de ploeg vliegt.'],
+      palmares: ['Moeder van 3e Nat. Asduif Fond 2025', '11e Prov. Argenton · 2 960 duiven'],
+      vader: { naam: 'De Generaal', ring: 'BE18-6032210' }, moeder: { naam: 'Donkere Brive', ring: 'BE17-6090211' },
+      foto: '', video: ''
+    },
+    {
+      id: 'bliksem', naam: 'Bliksem', ring: 'BE20-6145603', geslacht: 'doffer', kleur: 'Blauwband', oog: 'Parel', jaar: 2020, lijn: 'marie',
+      kort: 'Snelheidsdoffer met een parelmoer oog, zoon van Schone Marie.',
+      tekst: ['Twee keer eerste op de snelheid voor hij naar het kweekhok ging. Hij geeft vooral jongen die vroeg rijp zijn.'],
+      palmares: ['1e Quiévrain · 1 506 duiven', '1e Noyon · 988 duiven', '5e Prov. Asduif Snelheid 2022'],
+      vader: { naam: 'Rappe', ring: 'BE18-6022870' }, moeder: { naam: 'Schone Marie', ring: 'BE19-6077154' },
+      foto: '', video: ''
     }
   ],
 
-  duiven: [
+  racers: [
     {
-      id: 'mistral', naam: 'Mistral', ring: 'BE26-6041187', geslacht: 'doffer',
-      kleur: 'blauwband', oog: 'oranje', lijn: 'generaal', prijs: 1850, status: 'nieuw', foto: '',
-      afstamming: "Zoon 'De Generaal' × 'Schone Marie'",
-      tekst: 'De koppeling waar we zelf het meest uit kweken. Soepele doffer met een lange vleugel en veel reserve in de hand.',
-      vader: { naam: 'De Generaal', ring: 'BE18-6032210', ouders: "'Rik' × 'Blauwe Melun'",
-        palmares: ['1e Prov. Melun · 3 204 d.', '4e Nat. Zone Bourges · 6 118 d.', 'Vader van 14 eerste-prijswinnaars'] },
-      moeder: { naam: 'Schone Marie', ring: 'BE19-6077154', ouders: "'Bliksem' × 'Greet'",
-        palmares: ['6 × 1e prijs', '1e Asduif Snelheid Verbond 2021'] }
+      id: 'kleine-bourges', naam: 'Kleine Bourges', ring: 'BE25-6118842', geslacht: 'doffer', kleur: 'Donker', oog: 'Rood', jaar: 2025, lijn: 'bourges',
+      kort: '4 op 5 op de fond in 2026, met een 7e nationaal als uitschieter.',
+      tekst: ['Jaarling die zich dit seizoen meteen liet zien op de fond. Gelost om 07:10 bij kopwind, geklokt na ruim zeven uur vliegen.'],
+      palmares: ['7e Nat. Châteauroux · 12 406 duiven', '12e Prov. Châteauroux · 3 388 duiven', '4 op 5 op de fond in 2026'],
+      vader: { naam: 'Oude Bourges', ring: 'BE17-6090032' }, moeder: { naam: 'Stille Kracht', ring: 'BE21-6130226' },
+      foto: '', video: ''
     },
     {
-      id: 'late-zomer', naam: 'Late Zomer', ring: 'BE26-6041203', geslacht: 'duivin',
-      kleur: 'schalie', oog: 'rood', lijn: 'marie', prijs: 1450, status: '', foto: '',
-      afstamming: "Kleindochter 'Schone Marie'",
-      tekst: 'Late jong van 2026, rustig van karakter. Uit een dochter van Schone Marie die zelf 1e Noyon won tegen 1 942 duiven.',
-      vader: { naam: 'Zesde Zin', ring: 'BE22-6102877', ouders: "'Kleine Noel' × 'Fien'",
-        palmares: ['2e Noyon · 2 310 d.', '8e Prov. Melun · 4 020 d.'] },
-      moeder: { naam: 'Zomerkind', ring: 'BE23-6055410', ouders: "'De Generaal' × 'Schone Marie'",
-        palmares: ['1e Noyon · 1 942 d.', '3e Quiévrain · 1 118 d.'] }
+      id: 'kapitein', naam: 'Kapitein', ring: 'BE22-6102800', geslacht: 'doffer', kleur: 'Blauwband', oog: 'Oranje', jaar: 2022, lijn: 'generaal',
+      kort: 'De vaste waarde op de halve fond.',
+      tekst: ['Al vier seizoenen in de ploeg en nooit buiten de prijzen op Melun.'],
+      palmares: ['1e Melun · 1 887 duiven', '6e Prov. Bourges · 3 911 duiven'],
+      vader: { naam: 'De Generaal', ring: 'BE18-6032210' }, moeder: { naam: 'Blauwe Melun', ring: 'BE15-6020345' },
+      foto: '', video: ''
     },
     {
-      id: 'kleine-bourges', naam: 'Kleine Bourges', ring: 'BE25-6118842', geslacht: 'doffer',
-      kleur: 'donker', oog: 'rood', lijn: 'bourges', prijs: 2400, status: '', foto: '',
-      afstamming: "Zoon 'Oude Bourges'",
-      tekst: 'Jaarling, zelf gespeeld in 2026: 4 op 5 op de fond, met een 12e Prov. Châteauroux als uitschieter.',
-      vader: { naam: 'Oude Bourges', ring: 'BE17-6090032', ouders: "'Zwarte Fond' × 'Limoges-duivin'",
-        palmares: ['1e Prov. Bourges · 4 812 d.', '7e Nat. Châteauroux · 12 406 d.'] },
-      moeder: { naam: 'Stille Kracht', ring: 'BE21-6130226', ouders: "'De Generaal' × 'Donkere Brive'",
-        palmares: ['Moeder van 3e Nat. Asduif Fond 2025', '11e Prov. Argenton · 2 960 d.'] }
+      id: 'zesde-zin', naam: 'Zesde Zin', ring: 'BE22-6102877', geslacht: 'doffer', kleur: 'Schimmel', oog: 'Geel', jaar: 2022, lijn: 'noel',
+      kort: 'Vindt altijd de kortste weg naar huis.',
+      tekst: ['Snelheidsduif met een neus voor slecht weer. Hoe moeilijker de vlucht, hoe beter hij zit.'],
+      palmares: ['2e Noyon · 2 310 duiven', '8e Prov. Melun · 4 020 duiven'],
+      vader: { naam: 'Kleine Noel', ring: 'BE20-6145519' }, moeder: { naam: 'Fien', ring: 'BE21-6130340' },
+      foto: '', video: ''
     },
     {
-      id: 'witte-veer', naam: 'Witte Veer', ring: 'BE26-6041256', geslacht: 'duivin',
-      kleur: 'witpen', oog: 'parel', lijn: 'marie', prijs: 1250, status: 'nieuw', foto: '',
-      afstamming: "Dochter 'Bliksem' × 'Greta'",
-      tekst: 'Opvallende witpen met een parelmoer oog. Halfzus van onze eerste getekende op Melun dit seizoen.',
-      vader: { naam: 'Bliksem', ring: 'BE20-6145603', ouders: "'Rappe' × 'Schone Marie'",
-        palmares: ['1e Quiévrain · 1 506 d.', '1e Noyon · 988 d.', '5e Prov. Asduif Snelheid 2022'] },
-      moeder: { naam: 'Greta', ring: 'BE22-6102941', ouders: "'De Generaal' × 'Witpenneke'",
-        palmares: ['4e Melun · 2 204 d.', '9e Prov. Fay-aux-Loges · 5 317 d.'] }
+      id: 'greta', naam: 'Greta', ring: 'BE22-6102941', geslacht: 'duivin', kleur: 'Witpen', oog: 'Parel', jaar: 2022, lijn: 'generaal',
+      kort: 'Duivin met een lange adem op de halve fond.',
+      tekst: ['Opvallende witpen. Ze vliegt het liefst als het warm is en de vlucht lang duurt.'],
+      palmares: ['4e Melun · 2 204 duiven', '9e Prov. Fay-aux-Loges · 5 317 duiven'],
+      vader: { naam: 'De Generaal', ring: 'BE18-6032210' }, moeder: { naam: 'Witpenneke', ring: 'BE19-6077230' },
+      foto: '', video: ''
     },
     {
-      id: 'stille-willy', naam: 'Stille Willy', ring: 'BE25-6118907', geslacht: 'doffer',
-      kleur: 'schimmel', oog: 'geel', lijn: 'noel', prijs: 950, status: '', foto: '',
-      afstamming: "Zoon 'Kleine Noel'",
-      tekst: 'Schimmel zoals zijn vader, even klein en even gretig. Ideale kweekdoffer voor het jongeduivenspel.',
-      vader: { naam: 'Kleine Noel', ring: 'BE20-6145519', ouders: "'Witoog' × 'Schimmelke'",
-        palmares: ['1e Asduif Jongen Verbond 2020', 'Vader van 5 × 1e prijs'] },
-      moeder: { naam: 'Fien', ring: 'BE21-6130340', ouders: "'Rik' × 'Vale Noyon'",
-        palmares: ['2e Quiévrain · 1 730 d.', '6e Noyon · 2 044 d.'] }
+      id: 'zomerkind', naam: 'Zomerkind', ring: 'BE23-6055410', geslacht: 'duivin', kleur: 'Schalie', oog: 'Rood', jaar: 2023, lijn: 'marie',
+      kort: 'Dochter van De Generaal × Schone Marie.',
+      tekst: ['Uit onze beste koppeling. Won Noyon tegen 1 942 duiven met haar halfbroers vlak achter zich.'],
+      palmares: ['1e Noyon · 1 942 duiven', '3e Quiévrain · 1 118 duiven'],
+      vader: { naam: 'De Generaal', ring: 'BE18-6032210' }, moeder: { naam: 'Schone Marie', ring: 'BE19-6077154' },
+      foto: '', video: ''
     },
     {
-      id: 'greta-jr', naam: 'Jonge Greta', ring: 'BE26-6041291', geslacht: 'duivin',
-      kleur: 'blauwband', oog: 'oranje', lijn: 'generaal', prijs: 1650, status: '', foto: '',
-      afstamming: "Kleindochter 'De Generaal'",
-      tekst: 'Typische Generaal-duivin: breed in de borst, kort in de achtervleugel. Uit ons tweede kweekkoppel.',
-      vader: { naam: 'Kapitein', ring: 'BE22-6102800', ouders: "'De Generaal' × 'Blauwe Melun'",
-        palmares: ['1e Melun · 1 887 d.', '6e Prov. Bourges · 3 911 d.'] },
-      moeder: { naam: 'Greta', ring: 'BE22-6102941', ouders: "'De Generaal' × 'Witpenneke'",
-        palmares: ['4e Melun · 2 204 d.', '9e Prov. Fay-aux-Loges · 5 317 d.'] }
-    },
-    {
-      id: 'nachtvlucht', naam: 'Nachtvlucht', ring: 'BE25-6118960', geslacht: 'doffer',
-      kleur: 'donker', oog: 'oranje', lijn: 'bourges', prijs: 2100, status: 'verkocht', foto: '',
-      afstamming: "Kleinzoon 'Oude Bourges'",
-      tekst: 'Vertrokken naar een fondhok in Limburg. We laten hem staan zodat je ziet wat deze lijn geeft.',
-      vader: { naam: 'Zwarte Brive', ring: 'BE21-6130098', ouders: "'Oude Bourges' × 'Donkere Brive'",
-        palmares: ['3e Prov. Limoges · 2 416 d.', '21e Nat. Brive · 9 042 d.'] },
-      moeder: { naam: 'Avondster', ring: 'BE22-6103015', ouders: "'Oude Bourges' × 'Stille Kracht'",
-        palmares: ['Moeder van 12e Prov. Châteauroux 2026'] }
-    },
-    {
-      id: 'vale-fien', naam: 'Vale Fien', ring: 'BE26-6041312', geslacht: 'duivin',
-      kleur: 'vaal', oog: 'geel', lijn: 'noel', prijs: 1100, status: '', foto: '',
-      afstamming: "Dochter 'Kleine Noel' × 'Fien'",
-      tekst: 'Vaal duivinneke uit het koppel dat ons de meeste vroege jongen gaf. Volle zus van Zesde Zin.',
-      vader: { naam: 'Kleine Noel', ring: 'BE20-6145519', ouders: "'Witoog' × 'Schimmelke'",
-        palmares: ['1e Asduif Jongen Verbond 2020', 'Vader van 5 × 1e prijs'] },
-      moeder: { naam: 'Fien', ring: 'BE21-6130340', ouders: "'Rik' × 'Vale Noyon'",
-        palmares: ['2e Quiévrain · 1 730 d.', '6e Noyon · 2 044 d.'] }
-    },
-    {
-      id: 'tegenwind', naam: 'Tegenwind', ring: 'BE26-6041340', geslacht: 'doffer',
-      kleur: 'schalie', oog: 'rood', lijn: 'bourges', prijs: 1750, status: 'nieuw', foto: '',
-      afstamming: "Zoon 'Kleine Bourges' × 'Zomerkind'",
-      tekst: 'Kruising van onze fondlijn met de snelheid van Schone Marie. Voor wie een allround kweker zoekt.',
-      vader: { naam: 'Kleine Bourges', ring: 'BE25-6118842', ouders: "'Oude Bourges' × 'Stille Kracht'",
-        palmares: ['12e Prov. Châteauroux · 3 388 d.', '4 op 5 op de fond in 2026'] },
-      moeder: { naam: 'Zomerkind', ring: 'BE23-6055410', ouders: "'De Generaal' × 'Schone Marie'",
-        palmares: ['1e Noyon · 1 942 d.', '3e Quiévrain · 1 118 d.'] }
+      id: 'zwarte-brive', naam: 'Zwarte Brive', ring: 'BE21-6130098', geslacht: 'doffer', kleur: 'Donker', oog: 'Oranje', jaar: 2021, lijn: 'bourges',
+      kort: 'Voor de lange afstand: Limoges, Brive en verder.',
+      tekst: ['Kleinzoon van Oude Bourges. Hij komt pas echt los boven de 600 kilometer.'],
+      palmares: ['3e Prov. Limoges · 2 416 duiven', '21e Nat. Brive · 9 042 duiven'],
+      vader: { naam: 'Oude Bourges', ring: 'BE17-6090032' }, moeder: { naam: 'Donkere Brive', ring: 'BE17-6090211' },
+      foto: '', video: ''
     }
   ],
 
-  /* Nieuws: nieuwste bovenaan. De eerste vier staan ook op de homepage.
-     datum = jjjj-mm-dd · link is optioneel */
+  oneloft: [
+    {
+      id: 'westwind', naam: 'Westwind', ring: 'BE26-6041187', geslacht: 'doffer', kleur: 'Blauwband', oog: 'Oranje', jaar: 2026, lijn: 'generaal',
+      kort: 'Top 10 in de finale van een one loft race in Portugal.',
+      tekst: ['Ingezonden als jong van De Generaal × Schone Marie. Hij vloog alle trainingen vooraan en hield dat vol tot in de finale.'],
+      palmares: ['9e Finale · one loft race Portugal · 2 140 duiven', '3e Hot spot 2 · 2 260 duiven'],
+      vader: { naam: 'De Generaal', ring: 'BE18-6032210' }, moeder: { naam: 'Schone Marie', ring: 'BE19-6077154' },
+      foto: '', video: ''
+    },
+    {
+      id: 'noorderlicht', naam: 'Noorderlicht', ring: 'BE26-6041203', geslacht: 'duivin', kleur: 'Schalie', oog: 'Rood', jaar: 2026, lijn: 'marie',
+      kort: 'Asduif van de trainingsvluchten in Hongarije.',
+      tekst: ['Rustige duivin die op de trainingen nooit buiten de eerste vijftig viel.'],
+      palmares: ['1e Asduif trainingen · one loft race Hongarije', '22e Finale · 1 860 duiven'],
+      vader: { naam: 'Bliksem', ring: 'BE20-6145603' }, moeder: { naam: 'Zomerkind', ring: 'BE23-6055410' },
+      foto: '', video: ''
+    },
+    {
+      id: 'kompas', naam: 'Kompas', ring: 'BE25-6118907', geslacht: 'doffer', kleur: 'Schimmel', oog: 'Geel', jaar: 2025, lijn: 'noel',
+      kort: 'Finaleplaats in Zuid-Afrika, als jong van Kleine Noel.',
+      tekst: ['Een kleine schimmel zoals zijn vader. Hij haalde de finale zonder één gemiste training.'],
+      palmares: ['17e Finale · one loft race Zuid-Afrika · 3 400 duiven', '5e Hot spot 1 · 3 520 duiven'],
+      vader: { naam: 'Kleine Noel', ring: 'BE20-6145519' }, moeder: { naam: 'Fien', ring: 'BE21-6130340' },
+      foto: '', video: ''
+    },
+    {
+      id: 'stormvogel', naam: 'Stormvogel', ring: 'BE25-6118960', geslacht: 'doffer', kleur: 'Donker', oog: 'Oranje', jaar: 2025, lijn: 'bourges',
+      kort: 'Won de zware hot spot met tegenwind.',
+      tekst: ['Op de hot spot met windkracht 5 recht op de kop kwam hij als eerste binnen. De lijn van Oude Bourges in een notendop.'],
+      palmares: ['1e Hot spot 3 · one loft race Spanje · 1 720 duiven', '31e Finale · 1 650 duiven'],
+      vader: { naam: 'Zwarte Brive', ring: 'BE21-6130098' }, moeder: { naam: 'Avondster', ring: 'BE22-6103015' },
+      foto: '', video: ''
+    },
+    {
+      id: 'vale-fien', naam: 'Vale Fien', ring: 'BE26-6041312', geslacht: 'duivin', kleur: 'Vaal', oog: 'Geel', jaar: 2026, lijn: 'noel',
+      kort: 'Volle zus van Zesde Zin, dit jaar ingezonden.',
+      tekst: ['Ze zit nog in de race. Haar uitslagen vullen we aan zodra de finale gevlogen is.'],
+      palmares: ['Nog in competitie · finale in het voorjaar'],
+      vader: { naam: 'Kleine Noel', ring: 'BE20-6145519' }, moeder: { naam: 'Fien', ring: 'BE21-6130340' },
+      foto: '', video: ''
+    }
+  ],
+
+  strains: [
+    {
+      id: 'generaal', naam: 'De Generaal', ring: 'BE18-6032210', geslacht: 'doffer', kleur: 'Blauwband', oog: 'Oranje', jaar: 2018,
+      kort: 'Halve fond. Snelheid met reserve in de hand.',
+      tekst: ['De lijn waar we zelf het meest uit kweken. Duiven met een soepele, lange vleugel die vroeg vallen tussen 300 en 500 kilometer.',
+        'Ze combineert goed met de andere drie lijnen, en daarom zit ze in bijna elke koppeling op het hok.'],
+      palmares: ['1e Prov. Melun · 3 204 duiven', '4e Nat. Zone Bourges · 6 118 duiven', '14 eerste-prijswinnaars in twee generaties'],
+      foto: '', video: ''
+    },
+    {
+      id: 'marie', naam: 'Schone Marie', ring: 'BE19-6077154', geslacht: 'duivin', kleur: 'Schalie', oog: 'Rood', jaar: 2019,
+      kort: 'Snelheid en halve fond. De sterkste duivinnenlijn.',
+      tekst: ['Zes eerste prijzen in twee seizoenen. Haar dochters vallen vroeg, van Quiévrain tot Melun.'],
+      palmares: ['6 × 1e prijs, zonder dubbelingen', '1e Asduif Snelheid Verbond 2021', 'Moeder van 2e Prov. Asduif Jongen 2024'],
+      foto: '', video: ''
+    },
+    {
+      id: 'bourges', naam: 'Oude Bourges', ring: 'BE17-6090032', geslacht: 'doffer', kleur: 'Donker', oog: 'Rood', jaar: 2017,
+      kort: 'Fond. Voor wie verder wil dan 500 kilometer.',
+      tekst: ['Hard weer, kopwind, lange dagen: dan komen deze duiven boven. De lijn achter onze nationale uitslagen.'],
+      palmares: ['1e Prov. Bourges · 4 812 duiven', '7e Nat. Châteauroux · 12 406 duiven', 'Grootvader van 3e Nat. Asduif Fond 2025'],
+      foto: '', video: ''
+    },
+    {
+      id: 'noel', naam: 'Kleine Noel', ring: 'BE20-6145519', geslacht: 'doffer', kleur: 'Schimmel', oog: 'Geel', jaar: 2020,
+      kort: 'Jonge duiven en one loft races. Vroeg rijp.',
+      tekst: ['Klein van stuk, vroeg rijp. Zijn jongen presteren al in hun geboortejaar, ook op andere hokken en in one loft races.'],
+      palmares: ['1e Asduif Jongen Verbond 2020', 'Vader van 5 × 1e prijs bij de jongen', 'Top 20 in twee one loft races'],
+      foto: '', video: ''
+    }
+  ],
+
+  /* Nieuws: nieuwste bovenaan. De eerste drie staan ook op de homepage.
+     datum = jjjj-mm-dd · link en foto zijn optioneel */
   nieuws: [
     {
-      id: 'winterkweek-2026', datum: '2026-11-02',
+      id: 'winterkweek-2026', datum: '2026-11-02', foto: 'images/ivan-en-eddy.webp',
       titel: 'Winterkweek gestart: twaalf koppels zitten samen',
       intro: "De kweekhokken zijn ontsmet, de schotels liggen klaar. Dit jaar zetten we 'De Generaal' voor het eerst tegen een dochter van 'Oude Bourges'.",
       tekst: [
         'De eerste eieren verwachten we half november. Elke koppeling lag al vast voor het seizoen afgelopen was: we kijken naar de uitslagen van ouders en grootouders, niet naar wat mooi staat op papier.',
-        'De jongen uit de eerste ronde komen in februari in de verkoop. Wie eerste keuze wil, zet zich best nu al op de wachtlijst.'
+        'De jongen uit de eerste ronde verwachten we in december. In het voorjaar beginnen ze aan hun eerste training rond het hok.'
       ],
-      link: { tekst: 'Zet me op de wachtlijst', href: 'contact.html?onderwerp=wachtlijst' }
+      link: { tekst: 'Bekijk De Generaal', href: 'breeder-de-generaal.html' }
     },
     {
-      id: 'late-jongen-te-koop', datum: '2026-10-18',
-      titel: 'Late jongen van 2026 nu te koop',
-      intro: 'Negen duiven uit onze eerste kweekkoppels, allemaal met stamkaart.',
+      id: 'westwind-portugal', datum: '2026-10-18',
+      titel: 'Westwind 9e in de finale in Portugal',
+      intro: 'Ons jong van De Generaal × Schone Marie haalt de top 10 tegen 2 140 duiven.',
       tekst: [
-        "Onder meer 'Mistral', een zoon van 'De Generaal' × 'Schone Marie', en 'Tegenwind', de eerste kruising van onze fondlijn met de snelheid van Schone Marie.",
-        'Elke duif kan je op afspraak komen bekijken. Verzending binnen België en Nederland regelen we in overleg.'
+        'Westwind vloog alle trainingen vooraan en hield dat vol tot in de finale. Het is de beste one loft-uitslag tot nu toe voor het hok.'
       ],
-      link: { tekst: 'Bekijk de duiven', href: 'duiven-te-koop.html' }
+      link: { tekst: 'Bekijk Westwind', href: 'one-loft-westwind.html' }
     },
     {
       id: 'seizoen-in-cijfers', datum: '2026-09-27',
       titel: 'Het seizoen in cijfers: 31 eerste prijzen',
-      intro: 'Van Quiévrain tot Châteauroux. De volledige lijst staat online.',
+      intro: 'Van Quiévrain tot Châteauroux: acht vluchten op provinciaal of nationaal niveau.',
       tekst: [
-        'Acht vluchten op provinciaal of nationaal niveau, vijf keer bij de eerste tien. De snelheidsploeg won op Noyon en Quiévrain telkens met meerdere duiven vooraan.',
-        'We tellen geen dubbelingen mee. Elke prijs in de lijst is behaald in het hoofdconcours.'
+        'Vijf keer bij de eerste tien. De snelheidsploeg won op Noyon en Quiévrain telkens met meerdere duiven vooraan.',
+        'We tellen geen dubbelingen mee. Elke prijs is behaald in het hoofdconcours.'
       ],
-      link: { tekst: 'Naar de uitslagen', href: 'uitslagen.html' }
+      link: { tekst: 'Naar de racers', href: 'racers.html' }
     },
     {
       id: 'chateauroux-nationaal', datum: '2026-09-12',
       titel: '7e Nationaal Châteauroux tegen 12 406 duiven',
       intro: "'Kleine Bourges' sluit zijn jaar af met zijn beste vlucht.",
       tekst: [
-        'Gelost om 07:10 bij kopwind, geklokt na ruim zeven uur vliegen. Het is zijn vierde prijs op vijf fondvluchten dit seizoen.',
-        "'Kleine Bourges' is een zoon van onze stamdoffer 'Oude Bourges' en staat intussen zelf op het kweekhok."
+        'Gelost om 07:10 bij kopwind, geklokt na ruim zeven uur vliegen. Het is zijn vierde prijs op vijf fondvluchten dit seizoen.'
       ],
-      link: { tekst: 'Zijn bloedlijn', href: 'bloedlijnen.html#lijn-bourges' }
+      link: { tekst: 'Bekijk Kleine Bourges', href: 'racer-kleine-bourges.html' }
     },
     {
       id: 'dubbel-melun', datum: '2026-08-29',
       titel: '1e en 3e Provinciaal Melun',
       intro: 'Twee kleinkinderen van De Generaal bij de eerste drie tegen 3 204 duiven.',
       tekst: [
-        'Het is de tweede keer dat deze lijn provinciaal wint op Melun. De winnares is een volle zus van Jonge Greta, die nu te koop staat.'
+        'Het is de tweede keer dat deze lijn provinciaal wint op Melun.'
       ],
-      link: { tekst: 'Bekijk Jonge Greta', href: 'duiven-te-koop.html?duif=greta-jr' }
+      link: { tekst: 'De lijn van De Generaal', href: 'strain-generaal.html' }
     }
-  ],
-
-  /* Lossingsplaatsen op de afstandslat (afstanden bij benadering) */
-  lossingen: [
-    { naam: 'Quiévrain', km: 110 },
-    { naam: 'Noyon', km: 210 },
-    { naam: 'Melun', km: 320 },
-    { naam: 'Bourges', km: 462 },
-    { naam: 'Châteauroux', km: 535 },
-    { naam: 'Limoges', km: 655 },
-    { naam: 'Brive', km: 730 },
-    { naam: 'Barcelona', km: 1080 }
-  ],
-
-  /* cat: snelheid | halvefond | fond */
-  uitslagen: {
-    2026: [
-      { datum: '12/09', vlucht: 'Châteauroux', km: 535, niveau: 'Nationaal', duiven: 12406, prijzen: '7, 41, 88, 212', cat: 'fond' },
-      { datum: '29/08', vlucht: 'Melun', km: 320, niveau: 'Provinciaal', duiven: 3204, prijzen: '1, 3, 14, 26, 31', cat: 'halvefond' },
-      { datum: '15/08', vlucht: 'Noyon', km: 210, niveau: 'Verbond', duiven: 1942, prijzen: '1, 2, 5, 9, 17, 22', cat: 'snelheid' },
-      { datum: '01/08', vlucht: 'Bourges', km: 462, niveau: 'Provinciaal', duiven: 4812, prijzen: '1, 12, 30, 55', cat: 'fond' },
-      { datum: '18/07', vlucht: 'Limoges', km: 655, niveau: 'Provinciaal', duiven: 2416, prijzen: '3, 19, 44', cat: 'fond' },
-      { datum: '04/07', vlucht: 'Quiévrain', km: 110, niveau: 'Verbond', duiven: 1506, prijzen: '1, 4, 6, 7, 13, 20', cat: 'snelheid' },
-      { datum: '20/06', vlucht: 'Melun', km: 320, niveau: 'Verbond', duiven: 1887, prijzen: '1, 8, 11, 15', cat: 'halvefond' },
-      { datum: '30/05', vlucht: 'Bourges', km: 462, niveau: 'Nationaal zone', duiven: 6118, prijzen: '4, 27, 63', cat: 'fond' }
-    ],
-    2025: [
-      { datum: '06/09', vlucht: 'Argenton', km: 560, niveau: 'Provinciaal', duiven: 2960, prijzen: '11, 18, 52', cat: 'fond' },
-      { datum: '23/08', vlucht: 'Noyon', km: 210, niveau: 'Verbond', duiven: 2310, prijzen: '2, 3, 10, 24', cat: 'snelheid' },
-      { datum: '09/08', vlucht: 'Melun', km: 320, niveau: 'Provinciaal', duiven: 4020, prijzen: '8, 9, 33', cat: 'halvefond' },
-      { datum: '26/07', vlucht: 'Brive', km: 730, niveau: 'Nationaal', duiven: 9042, prijzen: '21, 104', cat: 'fond' },
-      { datum: '05/07', vlucht: 'Quiévrain', km: 110, niveau: 'Verbond', duiven: 1730, prijzen: '2, 5, 12, 16', cat: 'snelheid' },
-      { datum: '14/06', vlucht: 'Fay-aux-Loges', km: 400, niveau: 'Provinciaal', duiven: 5317, prijzen: '9, 40, 71', cat: 'halvefond' }
-    ]
-  }
+  ]
 };
