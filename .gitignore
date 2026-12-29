@@ -5,3 +5,6 @@
 /uploads/*
 !/uploads/.htaccess
 !/uploads/index.php
+# Het AW CMS staat in de prive-repository aw-cms, niet hier
+/beheer/
+/_aw-cms/
