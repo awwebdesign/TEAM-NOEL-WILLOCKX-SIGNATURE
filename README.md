@@ -17,28 +17,52 @@ Home: **hero** with Ivan & Eddy → **Nieuws** → **Breeders** → **Racers** �
 | One Loft Racers | `one-loft-racers.html` | `one-loft-<id>.html` |
 | Strains | `strains.html` | `strain-<id>.html` |
 
-## Editing content
+## Beheer (CMS)
 
-Everything lives in **`data.js`**: pigeons per category, news, and the default photo. Then run:
+De klant logt in op `/beheer/`, past iets aan en klikt op **Opslaan**. De site staat dan meteen goed. Niemand hoeft daarvoor in Combell te zijn. Het beheer draait volledig op de hosting zelf (PHP 8.0 of hoger, zonder database of extra diensten).
 
-```bash
-node build.mjs
-```
+### Eerste keer online zetten (Combell)
 
-This writes every page as plain HTML (good for SEO; nothing is loaded in the browser). Pages for pigeons that no longer exist are removed automatically. `over-ons.html` and `contact.html` come from `_paginas/`.
+1. Zet in het controlepaneel PHP op 8.0 of hoger en zet het SSL-certificaat (https) aan.
+2. Upload alles naar de webmap (meestal `www`), **behalve** `_oud`, `.git`, `.claude`, `.gitignore` en `README.md`. Neem de verborgen `.htaccess`-bestanden wel mee.
+3. Open `https://<domein>/beheer/`. Er wordt een installatiecode gevraagd.
+4. Open via Combell (bestandsbeheer of FTP) het bestand `beheer/inhoud/installatiecode.php`, neem de code over en kies je eigen login. Het bestand verdwijnt daarna vanzelf.
+5. Maak bij **Gebruikers** een login met de rol *Klant* en geef die aan de klant.
+6. Vul bij **Contactgegevens** de echte gegevens in en verwijder de voorbeelden op het overzicht.
+7. Controleer dat `https://<domein>/_paginas/contact.html` geweigerd wordt (403). Zo niet, dan leest de hosting de `.htaccess`-bestanden niet: vraag Combell om dat aan te zetten.
+8. Zet in `contact.php` bij `$FROM` een adres op het eigen domein en stuur een testbericht.
 
-- **Hero photo:** `heroFoto` plus `heroVrij`, the same photo with the background removed. Both must be the same size (3:2) and line up exactly: on the first scroll the background opens behind the cutout.
-- **Real or demo:** entries with `echt: true` are real client data; everything else is still demo content.
-- **Results per pigeon:** type them in `uitslagen`, one per line. Text after ` | ` is shown on the right.
-- **Pedigree per pigeon:** `pedigree: 'pedigrees/name.pdf'` (or an image). Leave it empty to show the family tree from `vader`/`moeder`, or "volgt binnenkort". Every pigeon has a Pedigree button to `<page>-pedigree.html`.
-- **Photo per pigeon:** `foto: 'images/name.webp'`. Leave it empty to use `images/duif.webp` (the concept photo, for now on every pigeon).
-- **Video per pigeon:** `video: 'videos/name.mp4'`. Leave it empty to show "Video volgt" with a play button.
-- **Automatic slider:** add `data-auto="5000"` to the `.slider` in `build.mjs` (`slider()` function). It is off by default.
+### Later iets aan het ontwerp wijzigen
+
+Upload alleen de gewijzigde bestanden. **Overschrijf of wis nooit deze mappen op de server**, want daar staat het werk van de klant:
+
+- `beheer/inhoud/`: inhoud, logins en vorige versies
+- `uploads/`: foto's en pedigrees
+
+Open daarna één keer het beheer: het merkt dat er nieuwe bestanden zijn en bouwt alle pagina's opnieuw met de inhoud van de klant. Neem af en toe een kopie van die twee mappen.
+
+### Hoe het werkt
+
+| Bestand | Doel |
+| --- | --- |
+| `beheer/bouw.php` | Sjablonen: maakt van de inhoud alle HTML-pagina's |
+| `beheer/kern.php` | Opslaan, vorige versies, login, uploads |
+| `beheer/index.php` | De schermen van het beheer |
+| `beheer/startinhoud.php` | Beginsituatie; telt niet meer mee zodra er iets bewaard is |
+| `_paginas/` | Teksten van Over ons en Contact (niet aanpasbaar in het beheer) |
+
+- Elke wijziging bewaart eerst de vorige toestand (de laatste 80). Terugzetten kan bij **Vorige versies**.
+- Een voorbeeld herken je aan het label *Voorbeeld*. Zolang er voorbeelden zijn, staat onderaan de site dat het een conceptontwerp is.
+- **Wachtwoord vergeten:** een beheerder geeft een nieuw bij Gebruikers. Is de beheerder het zelf kwijt, verwijder dan `beheer/inhoud/gebruikers.php` op de server en begin opnieuw bij stap 3. De inhoud blijft staan.
+- **Openingsfoto:** `HERO_FOTO` en `HERO_VRIJ` in `beheer/bouw.php`, dezelfde foto met en zonder achtergrond, even groot (3:2) en exact op elkaar.
+- Het vorige bouwscript (`data.js` en `build.mjs`) staat in `_oud/bouwscript/` en wordt niet meer gebruikt.
 
 ## Preview
 
+De pagina's zelf openen gewoon in de browser. Voor het beheer is PHP nodig:
+
 ```bash
-python -m http.server 5181
+php -S localhost:5181
 ```
 
 This machine reports reduced motion: add `?motion=1` to see the animations.

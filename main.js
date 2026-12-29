@@ -338,7 +338,7 @@
   /* ---------- contactformulier ---------- */
   function startForm() {
     var form = $('#contactForm'); if (!form) return;
-    var note = $('#formNote'), MAIL = 'info@teamnoelwillockx.be';
+    var note = $('#formNote'), MAIL = $('.voet a[href^="mailto:"]').getAttribute('href').slice(7);
     var onderwerp = $('#cSubject'), wrap = $('#cDuifWrap'), keuze = $('#cDuif');
     function toonDuif() { wrap.hidden = onderwerp.selectedIndex !== 0; }
     function fout(veld, tekst) {

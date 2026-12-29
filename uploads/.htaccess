@@ -1,0 +1,9 @@
+# In deze map staan alleen foto's en pdf's: nooit code uitvoeren.
+<FilesMatch "(?i)\.(php\d?|phtml|phar|cgi|pl|py|sh|html?|svg|js)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>

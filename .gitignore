@@ -1,0 +1,7 @@
+# Staat alleen op de server: inhoud, wachtwoorden en foto's van de klant
+/beheer/inhoud/*
+!/beheer/inhoud/.htaccess
+!/beheer/inhoud/index.php
+/uploads/*
+!/uploads/.htaccess
+!/uploads/index.php

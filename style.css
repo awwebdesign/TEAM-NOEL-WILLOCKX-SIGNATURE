@@ -331,6 +331,7 @@ html:has(.wijzer) .kaart { cursor: none; }
 .video { padding-block: var(--sectie) 0; }
 .video-kader { position: relative; aspect-ratio: 16 / 9; background: var(--nacht); color: var(--ivoor); overflow: hidden; border-radius: 3px; }
 .video-kader video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.video-kader iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-leeg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; text-align: center; padding: 1.5rem; background: radial-gradient(ellipse at 50% 45%, var(--diep), var(--nacht) 70%); }
 .video-speel { width: clamp(4.5rem, 8vw, 6.5rem); height: clamp(4.5rem, 8vw, 6.5rem); border-radius: 50%; background: var(--oog); color: var(--wit); display: grid; place-items: center; transition: transform .6s var(--uit); }
 .video-speel svg { width: 34%; margin-left: 6%; }

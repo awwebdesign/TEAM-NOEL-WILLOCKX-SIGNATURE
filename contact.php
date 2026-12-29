@@ -6,7 +6,7 @@
  * Antwoordt met JSON zodat de site inline een bevestiging toont.
  *
  * INSTELLEN (2 regels hieronder):
- *   $RECIPIENT : waar de aanvragen toekomen.
+ *   $RECIPIENT : waar de aanvragen toekomen (het beheer gaat voor).
  *   $FROM      : een adres op het EIGEN domein van de site, zodat
  *                de host namens dat domein mag verzenden (SPF/DKIM).
  */
@@ -14,9 +14,14 @@
 header('Content-Type: application/json; charset=utf-8');
 
 /* ---------------- config ---------------- */
-$RECIPIENT = 'info@teamnoelwillockx.be';      // TODO: echt adres
+$RECIPIENT = 'info@teamnoelwillockx.be';      // reserve: normaal komt dit uit het beheer (Contactgegevens)
 $FROM      = 'no-reply@teamnoelwillockx.be';  // TODO: echt domein
 $FROM_NAME = 'Team Noel-Willockx';
+$bron = @file_get_contents(__DIR__ . '/beheer/inhoud/inhoud.php');
+if ($bron) {
+    $adres = json_decode(substr($bron, strpos($bron, "\n") + 1), true)['contact']['email'] ?? '';
+    if (filter_var($adres, FILTER_VALIDATE_EMAIL)) $RECIPIENT = $adres;
+}
 /* ---------------------------------------- */
 
 function out($ok, $msg, $code = 200) {

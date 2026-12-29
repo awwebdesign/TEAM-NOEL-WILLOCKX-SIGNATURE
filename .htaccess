@@ -1,0 +1,13 @@
+# Pagina's altijd vers ophalen, zodat een wijziging in het beheer meteen te zien is.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>
+# Werkbestanden zijn niet voor bezoekers.
+<FilesMatch "(?i)\.(md|mjs|tmp|lock)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
