@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Team Noel-Willockx · gedrag
+   Team Noel-Willockx: gedrag
    Alle inhoud staat al in de HTML (gebouwd door build.mjs). Dit bestand
    regelt beweging en interactie: het doek tussen pagina's, de opening van
    de homepage, koppen en beelden die verschijnen, sliders, menu, formulier.
@@ -108,49 +108,89 @@
      ========================================================================== */
   function startHeld() {
     var held = $('.held'); if (!held) return null;
-    var woord = $('[data-woord]', held), kader = $('.held-kader', held);
-    splits(woord, true);
+    var pin = $('.held-pin', held), woord = $('[data-woord]', held);
+    var beeld = $('.held-beeld', held), maat = $('.held-maat', held), tuin = $('.held-tuin', held), paar = $('.held-paar', held);
+    $$('.held-deel', woord).forEach(function (deel) { splits(deel, true); });
+    // de naam vult de breedte; al de rest van de opening rekent met --fs (style.css)
     function pas() {
-      var kop = woord.parentNode;
-      kop.style.fontSize = '100px';
-      var w = woord.getBoundingClientRect().width;
-      kop.style.fontSize = (100 * (held.clientWidth - parseFloat(getComputedStyle(held.querySelector('.omslag')).paddingLeft) * 2) / w) + 'px';
+      var w = woord.offsetWidth / parseFloat(getComputedStyle(woord).fontSize), vrij = held.clientWidth - parseFloat(getComputedStyle($('.omslag', held)).paddingLeft) * 2;
+      pin.style.setProperty('--fs', (vrij / w).toFixed(2) + 'px');
     }
-    var font = document.fonts && document.fonts.load ? document.fonts.load('300 100px "Hanken Grotesk"') : Promise.resolve();
+    var font = document.fonts && document.fonts.load ? document.fonts.load('500 100px "Hanken Grotesk"') : Promise.resolve();
     Promise.all([klaar, font]).then(function () { pas(); if (GS) ScrollTrigger.refresh(); });
-    window.addEventListener('resize', pas); window.addEventListener('load', pas);
+    pas(); window.addEventListener('resize', pas); window.addEventListener('load', pas);
 
-    if (!GS) return null;
+    if (!GS) { pin.classList.add('is-klaar'); return null; }
     var letters = $$('.wi', woord);
     gsap.set(letters, { yPercent: 115 });
-    gsap.set(kader, { clipPath: 'inset(100% 0% 0% 0%)' });
-    gsap.set($('img', kader), { scale: 1.3 });
+    gsap.set(paar, { yPercent: 100 });
     gsap.set($$('[data-held]', held), { opacity: 0, y: 20 });
+    pin.classList.add('is-klaar');
 
-    // scrollen: de foto groeit tot het hele scherm, het woord zakt weg
+    // de eerste scroll speelt de animatie vanzelf af: de achtergrond gaat open tot het
+    // hele scherm en de naam zakt weg. Terug naar boven scrollen speelt ze terug.
+    // (staand scherm: nooit breder dan 2,2 x het scherm, anders vallen de gezichten eraf;
+    // de foto staat dan bovenaan met de tekst eronder)
+    function volB() { var v = pin.clientWidth; return Math.max(v, Math.min(pin.clientHeight * 1.5, v * 2.2)); }
+    function volL() { var b = volB(), v = pin.clientWidth; return Math.min(0, Math.max(v - b, v / 2 - b * 0.455)); }
+    function volT() { return Math.min(0, (pin.clientHeight - volB() / 1.5) * 0.5); }
+    function vast(aan) { if (lenis) { if (aan) lenis.stop(); else if (!root.classList.contains('menu-open')) lenis.start(); } }
+    var trek = null, open = false;
     klaar.then(function () {
-      var tl = gsap.timeline({
-        scrollTrigger: { trigger: held, start: 'top top', end: '+=120%', pin: '.held-pin', scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true }
-      });
-      tl.to(kader, {
-        width: function () { return window.innerWidth; },
-        height: function () { return window.innerHeight; },
-        top: 0, borderRadius: 0, ease: 'power2.inOut', duration: 1
+      var tl = gsap.timeline({ paused: true, onComplete: function () { vast(false); }, onReverseComplete: function () { vast(false); } });
+      tl.fromTo(beeld, {
+        width: function () { return maat.offsetWidth; }, height: function () { return maat.offsetHeight; },
+        left: function () { return maat.offsetLeft; }, top: function () { return maat.offsetTop; }
+      }, {
+        width: volB, height: function () { return volB() / 1.5; }, left: volL, top: volT, ease: 'power3.inOut', duration: 1.5
       }, 0)
-        .to(letters, { yPercent: 60, opacity: 0, stagger: { each: 0.02, from: 'center' }, ease: 'power2.in', duration: 0.5 }, 0)
-        .to($$('[data-held]', held), { opacity: 0, y: -20, duration: 0.3 }, 0)
-        .to(kader, { '--donker': 0.55, duration: 0.4 }, 0.55)
-        .fromTo($$('.held-onthul span', held), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.08, duration: 0.35, ease: 'power2.out' }, 0.62);
+        .fromTo(tuin, { clipPath: 'circle(0% at 34% 80%)' }, { clipPath: 'circle(100% at 34% 80%)', ease: 'power2.inOut', duration: 1.4 }, 0.1)
+        // y en niet yPercent: die is van de opening
+        .fromTo(letters, { y: 0, opacity: 1 }, { y: function () { return woord.offsetHeight * 0.6; }, opacity: 0, stagger: { each: 0.015, from: 'center' }, ease: 'power2.in', duration: 0.5 }, 0)
+        .fromTo('.held-onder', { opacity: 1, y: 0 }, { opacity: 0, y: -20, duration: 0.3 }, 0)
+        .fromTo(beeld, { '--donker': 0 }, { '--donker': 0.34, duration: 0.6 }, 1)
+        .fromTo($$('.held-onthul span', held), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.1, duration: 0.8, ease: ZACHT }, 1.1);
+
+      function speel(aan) {
+        if (open === aan) return;
+        open = aan; if (trek) trek(0, 0);
+        vast(true); // de pagina wacht tot de animatie klaar is
+        if (aan) tl.timeScale(1).play(); else tl.timeScale(1.4).reverse();
+      }
+      ScrollTrigger.create({
+        trigger: held, start: 'top top', end: '+=60%', pin: '.held-pin', anticipatePin: 1,
+        onUpdate: function (st) {
+          // al voorbij de hero (herladen, link naar een sectie): meteen de eindstand
+          if (st.progress === 1 && !open) { open = true; tl.progress(1); return; }
+          if (st.direction > 0 && st.progress > 0.005) speel(true);
+          else if (st.direction < 0 && st.progress < 0.5) speel(false);
+        }
+      });
+      trek = startDiepte(held, paar, woord, function () { return open; });
+      function hermeet() { pas(); var p = tl.progress(); tl.progress(0, true).invalidate().progress(p, true); }
+      window.addEventListener('resize', hermeet);
+      font.then(function () { if (!open) hermeet(); });
     });
 
-    // de opening zelf
+    // de opening zelf: eerst de naam, dan stappen Ivan en Eddy ervoor
     return function () {
       gsap.timeline()
-        .to(letters, { yPercent: 0, duration: 1.4, ease: ZACHT, stagger: 0.035 })
-        .to(kader, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, 0.25)
-        .to($('img', kader), { scale: 1, duration: 2.2, ease: ZACHT }, 0.25)
-        .to($$('[data-held]', held), { opacity: 1, y: 0, duration: 1.2, ease: ZACHT, stagger: 0.1 }, 0.9);
+        .to(letters, { yPercent: 0, duration: 1.3, ease: ZACHT, stagger: 0.03 })
+        .to(paar, { yPercent: 0, duration: 1.7, ease: ZACHT }, 0.35)
+        .to($$('[data-held]', held), { opacity: 1, y: 0, duration: 1.2, ease: ZACHT, stagger: 0.1 }, 1.1);
     };
+  }
+
+  /* diepte: naam en beeld schuiven een paar pixels tegen elkaar in met de muis */
+  function startDiepte(held, voor, achter, bezig) {
+    if (!FIJN) return null;
+    var vx = gsap.quickTo(voor, 'x', { duration: 1.1, ease: 'power3' }), ax = gsap.quickTo(achter, 'x', { duration: 1.4, ease: 'power3' });
+    held.addEventListener('pointermove', function (e) {
+      if (bezig()) return;
+      var p = e.clientX / window.innerWidth - 0.5; vx(p * -16); ax(p * 14);
+    }, { passive: true });
+    held.addEventListener('pointerleave', function () { vx(0); ax(0); });
+    return function (v, a) { vx(v); ax(a); };
   }
 
   /* ---------- kop: verdwijnt bij naar beneden scrollen, komt terug bij omhoog ---------- */

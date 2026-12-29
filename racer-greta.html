@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Greta · Racer · Team Noel-Willockx</title>
+<title>Greta | Racer | Team Noel-Willockx</title>
 <meta name="description" content="Greta (BE22-6102941), racer van Team Noel-Willockx. Duivin met een lange adem op de halve fond.">
 <meta name="theme-color" content="#050a1f">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_BE">
 <meta property="og:site_name" content="Team Noel-Willockx">
-<meta property="og:title" content="Greta · Racer · Team Noel-Willockx">
+<meta property="og:title" content="Greta | Racer | Team Noel-Willockx">
 <meta property="og:description" content="Greta (BE22-6102941), racer van Team Noel-Willockx. Duivin met een lange adem op de halve fond.">
 <meta property="og:image" content="images/duif.webp">
 <link rel="preload" as="image" href="images/duif.webp">
@@ -20,11 +20,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201b">
+<link rel="stylesheet" href="style.css?v=20261229c">
 
 <script>
-/* js: scripts actief · anim: beweging toegestaan (?motion=1 dwingt beweging af)
-   eerste: eerste bezoek in deze sessie (intro) · binnen: komt van een andere pagina (doek gaat open) */
+/* js: scripts actief, anim: beweging toegestaan (?motion=1 dwingt beweging af)
+   eerste: eerste bezoek in deze sessie (intro), binnen: komt van een andere pagina (doek gaat open) */
 (function (d) {
   d.classList.add('js');
   var dwing = /[?&]motion=1/.test(location.search);
@@ -83,7 +83,7 @@
     <nav class="kruimel" aria-label="Kruimelpad" data-in><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="racers.html">Racers</a><span aria-hidden="true">/</span><span aria-current="page">Greta</span></nav>
     <div class="duifkop-in">
       <figure class="duifkop-beeld" data-beeld>
-        <img src="images/duif.webp" alt="Greta, witpen duivin met ring BE22-6102941" width="1016" height="1003" fetchpriority="high">
+        <img src="images/duif.webp" alt="Greta, witpen duivin, ring BE22-6102941" width="1016" height="1003" fetchpriority="high">
       </figure>
       <div class="duifkop-tekst">
         <p class="duifkop-soort" data-in>Racer</p>
@@ -97,7 +97,10 @@
           <div><dt>Geboren</dt><dd>2022</dd></div>
           <div><dt>Strain</dt><dd><a href="strain-generaal.html">De Generaal</a></dd></div>
         </dl>
-        <a class="lijnlink" href="#video" data-in>Bekijk de video</a>
+        <div class="duifkop-acties" data-in>
+          <a class="knop knop-licht" href="racer-greta-pedigree.html">Pedigree</a>
+          <a class="lijnlink" href="#video">Bekijk de video</a>
+        </div>
       </div>
     </div>
   </div>
@@ -114,7 +117,7 @@
   </div>
 </section>
 
-<section class="licht verhaal-sectie" aria-labelledby="ov">
+<section class="licht verhaal-sectie" aria-label="Meer over Greta">
   <div class="omslag verhaal">
     <div class="verhaal-tekst">
       <h2 class="titel" id="ov" data-split>Over Greta</h2>
@@ -150,30 +153,36 @@
   </div>
   <div class="slider" data-slider tabindex="0" aria-label="Meer racers">
     <ul class="slider-spoor" role="list">
+      <li class="slider-item" data-in><a class="kaart" href="racer-national-farao.html" data-wijzer="Bekijk">
+  <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"><span class="foto-volgt">Foto volgt</span></span>
+  <span class="kaart-naam">National Farao</span>
+  <span class="kaart-meta">BE22-6104565</span>
+  <span class="kaart-uitslag"><span>1. World Best Pigeon Long Distance</span><span>1. Nat. Brive</span><span>2. Nat. Ace KBDB Long Distance</span></span>
+</a></li>
       <li class="slider-item" data-in><a class="kaart" href="racer-kleine-bourges.html" data-wijzer="Bekijk">
   <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
   <span class="kaart-naam">Kleine Bourges</span>
-  <span class="kaart-meta">BE25-6118842 · Doffer</span>
+  <span class="kaart-meta">BE25-6118842, doffer</span>
 </a></li>
       <li class="slider-item" data-in><a class="kaart" href="racer-kapitein.html" data-wijzer="Bekijk">
   <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
   <span class="kaart-naam">Kapitein</span>
-  <span class="kaart-meta">BE22-6102800 · Doffer</span>
+  <span class="kaart-meta">BE22-6102800, doffer</span>
 </a></li>
       <li class="slider-item" data-in><a class="kaart" href="racer-zesde-zin.html" data-wijzer="Bekijk">
   <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
   <span class="kaart-naam">Zesde Zin</span>
-  <span class="kaart-meta">BE22-6102877 · Doffer</span>
+  <span class="kaart-meta">BE22-6102877, doffer</span>
 </a></li>
       <li class="slider-item" data-in><a class="kaart" href="racer-zomerkind.html" data-wijzer="Bekijk">
   <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
   <span class="kaart-naam">Zomerkind</span>
-  <span class="kaart-meta">BE23-6055410 · Duivin</span>
+  <span class="kaart-meta">BE23-6055410, duivin</span>
 </a></li>
       <li class="slider-item" data-in><a class="kaart" href="racer-zwarte-brive.html" data-wijzer="Bekijk">
   <span class="kaart-beeld"><img src="images/duif.webp" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
   <span class="kaart-naam">Zwarte Brive</span>
-  <span class="kaart-meta">BE21-6130098 · Doffer</span>
+  <span class="kaart-meta">BE21-6130098, doffer</span>
 </a></li>
     </ul>
   </div>
@@ -189,7 +198,7 @@
   <div class="omslag voet-raster">
     <div class="voet-merk">
       <a class="merk" href="index.html" aria-label="Team Noel-Willockx"><svg class="merk-oog" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg><span>Team Noel-Willockx</span></a>
-      <p>Ivan en Eddy. Reisduiven uit vier bewezen lijnen, voor snelheid, halve fond en fond.</p>
+      <p>Ivan en Eddy. Reisduiven voor snelheid, halve fond en fond.</p>
     </div>
     <nav class="voet-kol" aria-label="Duiven">
       <h2>Duiven</h2>
@@ -214,7 +223,7 @@
   </div>
   <div class="omslag voet-eind">
     <span>© 2026 Team Noel-Willockx</span>
-    <span>Conceptontwerp: namen, ringnummers en uitslagen zijn voorbeeldinhoud.</span>
+    <span>Conceptontwerp: een deel van de duiven, uitslagen en berichten is voorbeeldinhoud.</span>
     <a href="#main" data-naar-boven>Naar boven</a>
   </div>
 </footer>
@@ -222,6 +231,6 @@
 <script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
 <script defer src="vendor/lenis.min.js"></script>
-<script defer src="main.js?v=20261201b"></script>
+<script defer src="main.js?v=20261229c"></script>
 </body>
 </html>

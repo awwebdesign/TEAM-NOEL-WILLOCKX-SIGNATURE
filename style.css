@@ -160,24 +160,61 @@ html:has(.wijzer) .kaart { cursor: none; }
 /* ==========================================================================
    Home: het woord en de foto
    ========================================================================== */
-.held-pin { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; }
-.held-boven { position: absolute; z-index: 3; top: 6.5rem; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem 3rem; }
-.held-zin { max-width: 21rem; color: var(--stil); font-size: 1.05rem; }
-.held-woord { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(1rem, 3vh, 2.5rem); text-align: center; font-weight: 300; font-size: 13.8vw; line-height: .82; letter-spacing: -.045em; white-space: nowrap; }
-.held-letters { display: inline-block; }
-.held-letters .w { overflow: hidden; padding-bottom: .06em; }
+/* --fs komt uit main.js (de naam vult de breedte). --s is de hoogte van het
+   beeld (3:2); Ivans hoofd begint op 19% van de foto en valt net over de
+   onderkant van de naam. --mid: het punt van de foto dat in het midden staat. */
+.held-pin {
+  --h: max(100svh, 600px); --fs: 13vw; --kop: 5.75rem;
+  --hoofd: calc(var(--kop) + var(--fs) * .54);
+  --s: min(calc((var(--h) - var(--hoofd) - var(--til)) / .79), 137vw);
+  --top: calc(var(--h) - var(--til) - var(--s) * .98);
+  --til: 0px;
+  --mid: .48;
+  position: relative; height: var(--h); overflow: hidden;
+  background: radial-gradient(58% 80% at 50% 70%, #233883, var(--diep) 42%, transparent 78%), var(--nacht);
+}
+.held-woord { position: absolute; z-index: 1; left: 0; right: 0; top: var(--kop); text-align: center; font-weight: 500; font-size: var(--fs); line-height: .86; letter-spacing: -.05em; white-space: nowrap; }
+.held-letters { display: inline-block; position: relative; left: -.02em; }
+.held-deel:last-child .w { padding-right: .05em; }
+.held-letters .w { display: inline-block; overflow: hidden; vertical-align: top; }
 .held-letters .wi { display: inline-block; }
-.held-kader { --kb: clamp(250px, 26vw, 430px); --donker: 0; position: absolute; z-index: 2; left: 50%; translate: -50% 0; bottom: clamp(7rem, 17vh, 10.5rem); width: var(--kb); height: calc(var(--kb) * 1.25); overflow: hidden; border-radius: 3px; background: var(--inkt); }
-.held-kader img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.held-kader::after { content: ''; position: absolute; inset: 0; background: var(--nacht); opacity: var(--donker); pointer-events: none; }
-.held-onthul { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: 50%; translate: 0 -50%; text-align: center; font-weight: 300; font-size: clamp(2.6rem, 6.5vw, 6.5rem); line-height: 1; letter-spacing: -.035em; color: var(--ivoor); white-space: nowrap; }
+.held-plek { position: absolute; left: calc(50% - var(--s) * 1.5 * var(--mid)); top: var(--top); width: calc(var(--s) * 1.5); height: var(--s); }
+.held-maat { visibility: hidden; pointer-events: none; }
+.held-beeld { --donker: 0; z-index: 2; overflow: hidden; }
+.held-beeld img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* de achtergrond is dicht (straal 0) en gaat als een oog open vanuit de duif */
+.held-tuin { clip-path: circle(0% at 34% 80%); }
+/* tot main.js klaarstaat is er nog niets van de opening te zien */
+.anim .held-pin:not(.is-klaar) > * { visibility: hidden; }
+.rustig .held-tuin, html:not(.anim) .held-tuin { visibility: hidden; }
+.held-beeld::after { content: ''; position: absolute; inset: 0; background: var(--nacht); opacity: var(--donker); pointer-events: none; }
+.held-onder { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(1.5rem, 4.5vh, 3rem); display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; }
+.held-zin { max-width: 12.5rem; text-wrap: balance; color: var(--stil); font-size: 1.05rem; line-height: 1.5; }
+.held-link { flex: none; }
+.held-onthul { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: clamp(1.5rem, 4.5vh, 3rem); text-align: right; font-weight: 300; font-size: clamp(2.6rem, 6.5vw, 6.5rem); line-height: 1; letter-spacing: -.035em; color: var(--ivoor); white-space: nowrap; pointer-events: none; }
 .held-onthul span { display: block; }
 .rustig .held-onthul, html:not(.anim) .held-onthul { display: none; }
 .anim .held-onthul span { opacity: 0; }
+/* smaller dan het beeld plus twee tekstkolommen: tekst op een verloop */
+@media (max-width: 1199px), (max-aspect-ratio: 4/3) {
+  .held-onder::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: -3rem; height: 15rem; background: linear-gradient(transparent, var(--nacht) 85%); pointer-events: none; }
+  .held-zin { max-width: 21rem; color: var(--ivoor); }
+}
+/* staand scherm: het beeld iets hoger, zodat de duif boven de tekst blijft */
+@media (max-aspect-ratio: 4/3) {
+  .held-pin { --til: 6.5rem; }
+  .held-onder::before { background: linear-gradient(transparent, var(--nacht) 60%); }
+}
+/* telefoon: de naam op twee regels, vlak achter de hoofden */
 @media (max-width: 699px) {
-  .held-boven { flex-direction: column; top: 6rem; }
-  .held-kader { --kb: 70vw; bottom: clamp(5rem, 12vh, 7rem); }
-  .held-onthul { white-space: normal; font-size: 2.6rem; }
+  .held-pin { --til: 4.75rem; --mid: .455; --fs: 24vw; --hoofd: calc(5.5rem + 3.5rem + var(--fs) * 1.45); --kop: calc(var(--top) + var(--s) * .19 - var(--fs) * 1.3); }
+  .held-deel { display: block; text-align: left; }
+  .held-onder { inset: 0; pointer-events: none; }
+  .held-onder > * { pointer-events: auto; }
+  .held-onder::before { bottom: 0; height: 9rem; background: linear-gradient(transparent, var(--nacht) 52%); }
+  .held-zin { position: absolute; z-index: 3; top: 5.5rem; left: var(--pad); right: var(--pad); max-width: 20rem; color: var(--stil); font-size: 1rem; }
+  .held-link { position: absolute; z-index: 4; left: var(--pad); bottom: 1.75rem; }
+  .held-onthul { bottom: 3rem; text-align: left; font-size: 11.5vw; }
 }
 
 /* ==========================================================================
@@ -219,6 +256,11 @@ html:has(.wijzer) .kaart { cursor: none; }
 .kaart-naam { display: inline-block; margin-top: 1.2rem; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size .7s var(--uit); }
 .kaart:hover .kaart-naam { background-size: 100% 1px; }
 .kaart-meta { display: block; margin-top: .25rem; font-size: .9rem; color: var(--stil); }
+
+.kaart-uitslag { display: block; margin-top: .7rem; font-size: .95rem; line-height: 1.45; }
+.kaart-uitslag > span, .is-uitslag > span { display: block; }
+.kaart-uitslag > span + span { margin-top: .15rem; }
+.foto-volgt { position: absolute; left: 1rem; bottom: .85rem; font-size: .82rem; line-height: 1.4; color: rgba(11, 21, 56, .68); }
 
 /* ---------- nieuws op de home ---------- */
 .berichten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.5rem, 3vw, 3rem); }
@@ -272,6 +314,11 @@ html:has(.wijzer) .kaart { cursor: none; }
 .duifkop-soort { color: var(--oog); font-size: .95rem; }
 .duifkop-t { font-weight: 300; font-size: clamp(3rem, 6vw, 6rem); line-height: .98; letter-spacing: -.04em; margin: .5rem 0 1.4rem; }
 .duifkop-kort { font-size: 1.15rem; line-height: 1.55; max-width: 28rem; color: var(--stil); }
+.duifkop-kort.is-uitslag { color: var(--tekst); }
+.duifkop-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; margin-top: 2rem; }
+.knop { text-decoration: none; }
+.knop-licht { background: var(--ivoor); color: var(--inkt); }
+.knop-licht:hover { color: var(--wit); }
 .kenmerken { margin: 2.2rem 0 2rem; border-top: 1px solid var(--lijn); }
 .kenmerken div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
 .kenmerken dt { color: var(--stil); }
@@ -299,6 +346,7 @@ html:has(.wijzer) .kaart { cursor: none; }
 .verhaal-zij h3 ~ h3 { margin-top: 2.8rem; }
 .palmares, .ouders { border-top: 1px solid var(--lijn); }
 .palmares li { display: flex; justify-content: space-between; gap: 1.5rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
+.palmares .volgt { color: var(--stil); }
 .palmares .veld { color: var(--stil); white-space: nowrap; }
 .ouders div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
 .ouders dt { color: var(--stil); }
@@ -307,6 +355,21 @@ html:has(.wijzer) .kaart { cursor: none; }
 @media (max-width: 899px) {
   .verhaal { grid-template-columns: 1fr; }
 }
+
+/* pedigree: stamboom uit vader en moeder, of de pdf of afbeelding uit data.js */
+.stamboom { overflow-x: auto; }
+.stamboom ul { display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+.stamboom li { display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); }
+.stamboom > ul { min-width: 54rem; }
+.stamboom li > ul { border-left: 1px solid var(--lijn); padding-left: clamp(1rem, 3vw, 3rem); }
+.tak { flex: none; width: 15rem; padding: 1rem 1.2rem; background: var(--wit); border-radius: 3px; line-height: 1.4; }
+.tak > * { display: block; }
+.tak span, .tak em { font-size: .88rem; font-style: normal; color: var(--stil); }
+.tak a, .tak strong { font-size: 1.15rem; font-weight: 500; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.pedigree-pdf { display: block; width: 100%; height: min(85vh, 60rem); border: 1px solid var(--lijn); background: var(--wit); }
+.pedigree-beeld { width: 100%; height: auto; }
+.pedigree-open { margin-top: 1.5rem; }
+.pedigree-terug { margin-top: 3rem; }
 
 .buren { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--sectie); }
 .buren a { display: grid; gap: .3rem; padding: 2.4rem 0; border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); font-weight: 300; font-size: clamp(1.6rem, 3.4vw, 3rem); letter-spacing: -.025em; line-height: 1.05; text-decoration: none; transition: color .4s; }

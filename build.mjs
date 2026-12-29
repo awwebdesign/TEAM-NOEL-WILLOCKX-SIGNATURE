@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Team Noel-Willockx · bouwscript
+   Team Noel-Willockx: bouwscript
    --------------------------------------------------------------------------
    Schrijft alle pagina's als gewone HTML:
      - index.html, nieuws.html               uit data.js
@@ -15,7 +15,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const V = '20261201b';
+const V = '20261229c';
 const D = (() => { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), ctx); return ctx.window.NW_DATA; })();
 const R = D.rubrieken;
 const CATS = ['breeders', 'racers', 'oneloft', 'strains'];
@@ -31,11 +31,17 @@ const eersteZin = (s) => String(s).split('.')[0];
 const PIJL_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 const PIJL_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 const PIJL_GROOT = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 38 10M16 10h22v22" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
-const palm = (p) => { const d = String(p).split(' · '); return `<li><span>${esc(d.length > 1 ? d.slice(0, -1).join(' · ') : d[0])}</span>${d.length > 1 ? `<span class="veld">${esc(d[d.length - 1])}</span>` : ''}</li>`; };
+const palm = (p) => { const d = String(p).split(' | '); return `<li><span>${esc(d.length > 1 ? d.slice(0, -1).join(', ') : d[0])}</span>${d.length > 1 ? `<span class="veld">${esc(d[d.length - 1])}</span>` : ''}</li>`; };
+
+/* uitslagen: een per lijn in data.js; pedigree: eigen pagina naast die van de duif */
+const regels = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+const korte = (d) => d.kort || (d.onderFoto || []).join('. ');
+const pedUrl = (cat, d) => R[cat].prefix + d.id + '-pedigree.html';
+const VOLGT = '<span class="foto-volgt">Foto volgt</span>';
 
 /* een duif terugvinden op ringnummer, om ouders te linken */
 const opRing = {};
-for (const cat of CATS) for (const d of D[cat]) if (!opRing[d.ring] || cat !== 'strains') opRing[d.ring] = { cat, d };
+for (const cat of CATS) for (const d of D[cat]) if (d.ring) if (!opRing[d.ring] || cat !== 'strains') opRing[d.ring] = { cat, d };
 
 /* ==========================================================================
    Gedeelde schil: kop, menu, overgang, voet
@@ -81,8 +87,8 @@ ${meta.preload ? `<link rel="preload" as="image" href="${esc(meta.preload)}">\n`
 <link rel="stylesheet" href="style.css?v=${V}">
 
 <script>
-/* js: scripts actief · anim: beweging toegestaan (?motion=1 dwingt beweging af)
-   eerste: eerste bezoek in deze sessie (intro) · binnen: komt van een andere pagina (doek gaat open) */
+/* js: scripts actief, anim: beweging toegestaan (?motion=1 dwingt beweging af)
+   eerste: eerste bezoek in deze sessie (intro), binnen: komt van een andere pagina (doek gaat open) */
 (function (d) {
   d.classList.add('js');
   var dwing = /[?&]motion=1/.test(location.search);
@@ -133,7 +139,7 @@ ${inhoud.trim()}
   <div class="omslag voet-raster">
     <div class="voet-merk">
       <a class="merk" href="index.html" aria-label="Team Noel-Willockx">${merk}<span>Team Noel-Willockx</span></a>
-      <p>Ivan en Eddy. Reisduiven uit vier bewezen lijnen, voor snelheid, halve fond en fond.</p>
+      <p>Ivan en Eddy. Reisduiven voor snelheid, halve fond en fond.</p>
     </div>
     <nav class="voet-kol" aria-label="Duiven">
       <h2>Duiven</h2>
@@ -152,7 +158,7 @@ ${inhoud.trim()}
   </div>
   <div class="omslag voet-eind">
     <span>© 2026 Team Noel-Willockx</span>
-    <span>Conceptontwerp: namen, ringnummers en uitslagen zijn voorbeeldinhoud.</span>
+    <span>Conceptontwerp: een deel van de duiven, uitslagen en berichten is voorbeeldinhoud.</span>
     <a href="#main" data-naar-boven>Naar boven</a>
   </div>
 </footer>
@@ -185,12 +191,12 @@ function pkop({ titel, sub, delen }) {
 }
 
 function kaart(cat, d) {
-  const meta = cat === 'strains' ? eersteZin(d.kort) : `${d.ring} · ${hoofd(d.geslacht)}`;
+  const meta = cat === 'strains' ? eersteZin(d.kort || 'Bloedlijn') : [d.ring, d.geslacht].filter(Boolean).join(', ');
   return `<a class="kaart" href="${url(cat, d)}" data-wijzer="Bekijk">
-  <span class="kaart-beeld"><img src="${esc(foto(d))}" alt="" width="1016" height="1003" loading="lazy" draggable="false"></span>
+  <span class="kaart-beeld"><img src="${esc(foto(d))}" alt="" width="1016" height="1003" loading="lazy" draggable="false">${d.echt && !d.foto ? VOLGT : ''}</span>
   <span class="kaart-naam">${esc(d.naam)}</span>
   <span class="kaart-meta">${esc(meta)}</span>
-</a>`;
+${d.onderFoto ? `  <span class="kaart-uitslag">${d.onderFoto.map((u) => `<span>${esc(u)}</span>`).join('')}</span>\n` : ''}</a>`;
 }
 
 function sliderBlok(items, label, kop) {
@@ -233,22 +239,24 @@ const paginas = {};
 
 /* ---------- home ---------- */
 paginas['index.html'] = schil('index.html', {
-  title: 'Team Noel-Willockx · Breeders, racers, one loft racers en strains',
-  og: 'Team Noel-Willockx · Ivan en Eddy',
+  title: 'Team Noel-Willockx | Breeders, racers, one loft racers en strains',
+  og: 'Team Noel-Willockx | Ivan en Eddy',
   desc: 'Team Noel-Willockx, Ivan en Eddy, kweekt en speelt reisduiven op snelheid, halve fond en fond. Ontdek onze breeders, racers, one loft racers en strains.',
-  body: 'is-home is-donker', preload: D.teamFoto
+  body: 'is-home is-donker', preload: D.heroVrij
 }, `
 <section class="held" aria-labelledby="held-t">
   <div class="held-pin">
-    <div class="omslag held-boven">
+    <h1 class="held-woord" id="held-t"><span class="sr">Team Noel-Willockx</span><span class="held-letters" data-woord aria-hidden="true"><span class="held-deel">Noel-</span><span class="held-deel">Willockx</span></span></h1>
+    <i class="held-plek held-maat" aria-hidden="true"></i>
+    <figure class="held-plek held-beeld">
+      <img class="held-tuin" src="${D.heroFoto}" alt="" width="2432" height="1621">
+      <img class="held-paar" src="${D.heroVrij}" alt="Eddy en Ivan van Team Noel-Willockx, met een duif in de hand" width="2432" height="1621" fetchpriority="high">
+    </figure>
+    <div class="omslag held-onder">
       <p class="held-zin" data-held>Ivan en Eddy kweken en spelen reisduiven op snelheid, halve fond en fond.</p>
       <a class="lijnlink held-link" href="breeders.html" data-held>Ontdek de breeders</a>
     </div>
-    <h1 class="held-woord" id="held-t"><span class="sr">Team </span><span class="held-letters" data-woord>Noel-Willockx</span></h1>
-    <figure class="held-kader">
-      <img src="${D.teamFoto}" alt="Ivan en Eddy van Team Noel-Willockx met een duif in de hand" width="960" height="960" fetchpriority="high">
-      <figcaption class="held-onthul"><span>Twee liefhebbers,</span><span>één hok.</span></figcaption>
-    </figure>
+    <p class="held-onthul"><span>Twee liefhebbers,</span><span>één hok.</span></p>
   </div>
 </section>
 
@@ -282,7 +290,7 @@ ${slider('strains', { thema: 'licht' })}
 
 /* ---------- nieuws ---------- */
 paginas['nieuws.html'] = schil('nieuws.html', {
-  title: 'Nieuws · Team Noel-Willockx',
+  title: 'Nieuws | Team Noel-Willockx',
   desc: 'Nieuws van het hok van Team Noel-Willockx: de winterkweek, one loft races en de belangrijkste uitslagen van het seizoen.',
   body: 'is-donker'
 }, `
@@ -307,7 +315,7 @@ ${pkop({ titel: 'Nieuws', sub: 'Kweek, vluchten en one loft races: wat er de voo
 for (const cat of CATS) {
   const r = R[cat];
   paginas[r.pad] = schil(r.pad, {
-    title: `${r.titel} · Team Noel-Willockx`,
+    title: `${r.titel} | Team Noel-Willockx`,
     desc: `${r.titel} van Team Noel-Willockx. ${r.intro}`,
     body: 'is-donker'
   }, `
@@ -339,14 +347,17 @@ for (const cat of CATS) {
     const kinderen = strain ? ['breeders', 'racers', 'oneloft'].flatMap((c) => D[c].filter((x) => x.lijn === d.id).map((x) => [c, x])) : [];
     const kenmerken = [
       ['Ringnummer', esc(d.ring)],
-      ['Geslacht', strain ? (d.geslacht === 'duivin' ? 'Stamduivin' : 'Stamdoffer') : hoofd(d.geslacht)],
+      ['Geslacht', d.geslacht && (strain ? (d.geslacht === 'duivin' ? 'Stamduivin' : 'Stamdoffer') : hoofd(d.geslacht))],
       ['Kleur', esc(d.kleur)], ['Oog', esc(d.oog)], [strain ? 'Lijn sinds' : 'Geboren', d.jaar],
       ...(lijn ? [['Strain', `<a href="${url('strains', lijn)}">${esc(lijn.naam)}</a>`]] : [])
-    ];
+    ].filter(([, v]) => v);
+    const uitslagen = [...(d.palmares || (cat === 'breeders' ? [] : d.onderFoto) || []), ...regels(d.uitslagen)];
+    const lijstje = `<ul class="palmares" data-in>${uitslagen.map(palm).join('')}${d.echt && !regels(d.uitslagen).length ? '<li class="volgt">Meer uitslagen volgen.</li>' : ''}</ul>`;
+    const toonVideo = !(strain && d.echt) || d.video;
     const bestand = url(cat, d);
     paginas[bestand] = schil(bestand, {
-      title: `${d.naam} · ${r.enkel} · Team Noel-Willockx`,
-      desc: `${d.naam} (${d.ring}), ${r.enkel.toLowerCase()} van Team Noel-Willockx. ${d.kort}`,
+      title: `${d.naam} | ${r.enkel} | Team Noel-Willockx`,
+      desc: `${d.naam}${d.ring ? ` (${d.ring})` : ''}, ${r.enkel.toLowerCase()} van Team Noel-Willockx.${korte(d) ? ' ' + korte(d) : ''}`,
       nav: r.pad, beeld: foto(d), preload: foto(d), body: 'is-donker'
     }, `
 <section class="duifkop" aria-labelledby="dn">
@@ -354,22 +365,25 @@ for (const cat of CATS) {
     ${kruimel([['Home', 'index.html'], [r.titel, r.pad], [d.naam]])}
     <div class="duifkop-in">
       <figure class="duifkop-beeld" data-beeld>
-        <img src="${esc(foto(d))}" alt="${esc(d.naam)}, ${esc(d.kleur.toLowerCase())} ${esc(d.geslacht)} met ring ${esc(d.ring)}" width="1016" height="1003" fetchpriority="high">
+        <img src="${esc(foto(d))}" alt="${d.echt && !d.foto ? '' : esc([d.naam, [d.kleur && d.kleur.toLowerCase(), d.geslacht].filter(Boolean).join(' '), d.ring && 'ring ' + d.ring].filter(Boolean).join(', '))}" width="1016" height="1003" fetchpriority="high">${d.echt && !d.foto ? VOLGT : ''}
       </figure>
       <div class="duifkop-tekst">
         <p class="duifkop-soort" data-in>${esc(r.enkel)}</p>
         <h1 class="duifkop-t" id="dn" data-split>${esc(d.naam)}</h1>
-        <p class="duifkop-kort" data-in>${esc(d.kort)}</p>
-        <dl class="kenmerken" data-in>
+        ${d.onderFoto ? `<p class="duifkop-kort is-uitslag" data-in>${d.onderFoto.map((u) => `<span>${esc(u)}</span>`).join('')}</p>` : `<p class="duifkop-kort" data-in>${esc(d.kort || 'Een van de bloedlijnen op ons hok.')}</p>`}
+        ${kenmerken.length ? `<dl class="kenmerken" data-in>
           ${kenmerken.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('\n          ')}
-        </dl>
-        <a class="lijnlink" href="#video" data-in>Bekijk de video</a>
+        </dl>` : ''}
+        <div class="duifkop-acties" data-in>
+          ${strain ? '' : `<a class="knop knop-licht" href="${pedUrl(cat, d)}">Pedigree</a>`}
+          ${toonVideo ? '<a class="lijnlink" href="#video">Bekijk de video</a>' : ''}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="licht video" id="video" aria-labelledby="vt">
+${!toonVideo ? '' : `<section class="licht video" id="video" aria-labelledby="vt">
   <div class="omslag">
     <div class="rubriek-kop">
       <h2 class="titel" id="vt" data-split>In beeld</h2>
@@ -380,31 +394,67 @@ for (const cat of CATS) {
         : `<div class="video-leeg"><span class="video-speel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg></span><p>De video van ${esc(d.naam)} volgt binnenkort.</p></div>`}
     </div>
   </div>
-</section>
+</section>`}
 
-<section class="licht verhaal-sectie" aria-labelledby="ov">
-  <div class="omslag verhaal">
+<section class="licht verhaal-sectie" aria-label="Meer over ${esc(d.naam)}">
+  ${d.echt ? (strain ? '' : `<div class="omslag verhaal">
+    <h2 class="titel" data-split>Uitslagen</h2>
+    ${lijstje}
+  </div>`) : `<div class="omslag verhaal">
     <div class="verhaal-tekst">
       <h2 class="titel" id="ov" data-split>Over ${esc(d.naam)}</h2>
       ${d.tekst.map((p, k) => `<p class="${k === 0 ? 'lead' : ''}" data-in>${esc(p)}</p>`).join('\n      ')}
     </div>
     <div class="verhaal-zij">
       <h3 data-in>Palmares</h3>
-      <ul class="palmares" data-in>${d.palmares.map(palm).join('')}</ul>
+      ${lijstje}
       ${d.vader || d.moeder ? `<h3 data-in>Afstamming</h3><dl class="ouders" data-in>${ouder('Vader', d.vader)}${ouder('Moeder', d.moeder)}</dl>` : ''}
     </div>
-  </div>
+  </div>`}
   <nav class="omslag buren" aria-label="Andere ${esc(r.titel.toLowerCase())}">
     <a href="${url(cat, vorige)}" rel="prev"><span>Vorige</span>${esc(vorige.naam)}</a>
     <a href="${url(cat, volgende)}" rel="next"><span>Volgende</span>${esc(volgende.naam)}</a>
   </nav>
 </section>
 
-${kinderen.length ? sliderBlok(kinderen, 'Uit deze lijn', { thema: 'donker', id: 'uit-lijn', hid: 'kids', titel: 'Uit deze lijn', intro: `Breeders, racers en one loft racers die van ${d.naam} afstammen.` }) : ''}
+${kinderen.length ? sliderBlok(kinderen, 'Uit deze lijn', { thema: 'donker', id: 'uit-lijn', hid: 'kids', titel: 'Uit deze lijn', intro: `Breeders, racers en one loft racers uit de lijn van ${d.naam}.` }) : ''}
 
 ${slider(cat, { items: lijst.filter((x) => x !== d), titel: `Meer ${r.titel.toLowerCase()}`, intro: r.intro, id: 'meer', thema: kinderen.length ? 'licht' : 'donker' })}
 `);
   });
+}
+
+/* ---------- pedigree per duif ---------- */
+function tak(o, rol, diep) {
+  const hit = opRing[o.ring], d = hit ? hit.d : o;
+  const ouders = diep > 0 ? [['Vader', d.vader], ['Moeder', d.moeder]].filter(([, x]) => x) : [];
+  return `<li><div class="tak"><span>${rol}</span>${hit && diep < 2 ? `<a href="${url(hit.cat, hit.d)}">${esc(o.naam)}</a>` : `<strong>${esc(o.naam)}</strong>`}<em>${esc(o.ring)}</em></div>${ouders.length ? `<ul>${ouders.map(([r, x]) => tak(x, r, diep - 1)).join('')}</ul>` : ''}</li>`;
+}
+for (const cat of CATS.filter((c) => c !== 'strains')) {
+  const r = R[cat];
+  for (const d of D[cat]) {
+    const p = d.pedigree, bestand = pedUrl(cat, d);
+    const inhoud = p
+      ? (/\.pdf$/i.test(p)
+        ? `<iframe class="pedigree-pdf" src="${esc(p)}" title="Pedigree van ${esc(d.naam)}"></iframe>`
+        : `<a href="${esc(p)}" target="_blank" rel="noopener"><img class="pedigree-beeld" src="${esc(p)}" alt="Pedigree van ${esc(d.naam)}"></a>`) + `<p class="pedigree-open"><a class="lijnlink" href="${esc(p)}" target="_blank" rel="noopener">Open op volledige grootte</a></p>`
+      : d.vader || d.moeder
+        ? `<div class="stamboom" tabindex="0" role="group" aria-label="Stamboom van ${esc(d.naam)}"><ul>${tak(d, r.enkel, 2)}</ul></div>`
+        : `<p class="lead" data-in>De pedigree van ${esc(d.naam)} volgt binnenkort.</p>`;
+    paginas[bestand] = schil(bestand, {
+      title: `Pedigree ${d.naam} | Team Noel-Willockx`,
+      desc: `De pedigree van ${d.naam} (${d.ring}), ${r.enkel.toLowerCase()} van Team Noel-Willockx.`,
+      nav: r.pad, beeld: foto(d), body: 'is-donker'
+    }, `
+${pkop({ titel: 'Pedigree', sub: `${d.naam}, ${d.ring}`, delen: [['Home', 'index.html'], [r.titel, r.pad], [d.naam, url(cat, d)], ['Pedigree']] })}
+<section class="licht raster-sectie" aria-label="Pedigree van ${esc(d.naam)}">
+  <div class="omslag">
+    ${inhoud}
+    <p class="pedigree-terug"><a class="knop" href="${url(cat, d)}">Terug naar ${esc(d.naam)}</a></p>
+  </div>
+</section>
+`);
+  }
 }
 
 /* ---------- vrije pagina's uit _paginas/ ---------- */
