@@ -15,7 +15,7 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; frame-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 const LIJSTEN = [
     'breeders' => ['Breeders', 'Nieuwe breeder'], 'racers' => ['Racers', 'Nieuwe racer'], 'oneloft' => ['One Loft Racers', 'Nieuwe one loft racer'],
@@ -25,7 +25,7 @@ const LIJSTEN = [
 /* ---------- hulpjes ---------- */
 function veilig_pad(array $q): string { return './' . ($q ? '?' . http_build_query($q) : ''); }
 function ga(array $q = []): never { header('Location: ' . veilig_pad($q), true, 303); exit; }
-function flits(string $t, string $soort = 'ok', string $link = ''): void { $_SESSION['flits'] = [$t, $soort, $link]; }
+function flits(string $t, string $soort = 'ok', string $link = ''): void { $_SESSION['flits'] = [$t, $soort, $link, $GLOBALS['ongedaan'] ?? '']; }
 function post(string $k, int $max = 300): string
 {
     $v = $_POST[$k] ?? '';
@@ -49,6 +49,16 @@ function nieuwe_id(string $r, string $naam, array $lijst): string
         $id = $basis . ($n > 1 ? '-' . $n : '');
         if (vind($lijst, $id) === null && ($r === 'nieuws' || !in_array(RUBRIEKEN[$r]['prefix'] . $id . '.html', $vast, true))) return $id;
     }
+}
+
+/* antwoord aan beheer.js, zonder de pagina opnieuw te laden */
+function is_fetch(): bool { return ($_SERVER['HTTP_X_BEHEER'] ?? '') === '1'; }
+function antwoord(bool $ok, string $tekst): never
+{
+    if (!is_fetch()) { flits($tekst, $ok ? 'ok' : 'fout'); ga(); }
+    http_response_code($ok ? 200 : 422);
+    header('Content-Type: application/json; charset=utf-8');
+    exit(json_encode(['ok' => $ok, 'tekst' => $tekst, 'ongedaan' => $ok ? ($GLOBALS['ongedaan'] ?? '') : ''], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG));
 }
 
 /* ==========================================================================
@@ -102,6 +112,16 @@ function verwerk(string $actie): void
             flits('De volgorde is aangepast.');
             ga(['s' => 'lijst', 'r' => $r]);
 
+        case 'volgorde':
+            $r = post('r'); $ids = explode(',', post('ids', 20000));
+            if (!isset(LIJSTEN[$r]) || $r === 'nieuws') throw new Melding('Deze lijst kan je niet ordenen.');
+            bewaar(function (array &$D) use ($r, $ids) {
+                $nu = array_column($D[$r], null, 'id');
+                if (count($ids) !== count($nu) || array_diff($ids, array_keys($nu)) || count(array_unique($ids)) !== count($ids)) throw new Melding('De lijst is intussen veranderd. Laad de pagina opnieuw.');
+                $D[$r] = array_map(fn($id) => $nu[$id], $ids);
+            }, 'Volgorde aangepast');
+            antwoord(true, 'De nieuwe volgorde staat op de site.');
+
         case 'voorbeelden_weg':
             $n = bewaar(function (array &$D) {
                 $n = 0;
@@ -128,6 +148,17 @@ function verwerk(string $actie): void
             bewaar(function (array &$D) use ($oud) { $D = $oud; }, 'Vorige versie teruggezet');
             flits('De vorige versie staat terug op de site.');
             ga(['s' => 'versies']);
+
+        case 'ongedaan':
+            $k = post('kopie'); $waar = post('waar');
+            bewaar(function (array &$D) use ($k) {
+                /* alleen de allerlaatste wijziging, anders verdwijnt ook werk dat erna kwam */
+                if ($k === '' || (kopieen()[0] ?? '') !== $k) throw new Melding('Er is intussen nog iets aangepast. Kies zelf een moment bij Vorige versies.');
+                $D = lees_data(KOPIEEN . '/' . $k)['inhoud'];
+            }, 'Wijziging ongedaan gemaakt');
+            $GLOBALS['ongedaan'] = '';
+            flits('Ongedaan gemaakt. De site staat weer zoals ervoor.');
+            ga(isset(LIJSTEN[$waar]) ? ['s' => 'lijst', 'r' => $waar] : ($waar === 'gegevens' ? ['s' => 'gegevens'] : []));
 
         case 'wachtwoord':
             if (pogingen('ww ' . $ik['login'], 8)) throw new Melding('Te veel foute pogingen. Wacht een kwartier en probeer opnieuw.');
@@ -185,7 +216,7 @@ function bewaar_item(): never
     ] : [
         'naam' => regel('naam', 80), 'ring' => regel('ring', 40), 'geslacht' => in_array(post('geslacht'), ['doffer', 'duivin'], true) ? post('geslacht') : '',
         'kleur' => regel('kleur', 60), 'oog' => regel('oog', 60), 'jaar' => regel('jaar', 4), 'lijn' => post('lijn'), 'kort' => regel('kort', 300),
-        'onderFoto' => post('onderFoto', 1500), 'uitslagen' => post('uitslagen', 20000), 'tekst' => post('tekst', 20000),
+        'onderFoto' => post('onderFoto', 1500), 'uitslagen' => post('uitslagen', 20000), 'nakomelingen' => post('nakomelingen', 20000), 'tekst' => post('tekst', 20000),
         'vader' => ['naam' => regel('vader_naam', 80), 'ring' => regel('vader_ring', 40)], 'moeder' => ['naam' => regel('moeder_naam', 80), 'ring' => regel('moeder_ring', 40)],
         'video' => post('video', 300),
     ];
@@ -244,27 +275,79 @@ function knopje(string $actie, array $velden, string $tekst, string $klasse = 't
         . '<button class="' . $klasse . '" type="submit"' . ($aria ? ' aria-label="' . esc($aria) . '"' : '') . '>' . esc($tekst) . '</button></form>';
 }
 
+function icoon(string $n): string
+{
+    $p = [
+        'huis' => '<path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+        'breeders' => '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+        'racers' => '<circle cx="12" cy="13" r="7"/><path d="M12 13V9M10 3h4"/>',
+        'oneloft' => '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H5c0 3 1 4 3 4M16 5h3c0 3-1 4-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+        'strains' => '<path d="M12 4v5M12 9c0 4-6 2-6 7M12 9c0 4 6 2 6 7M12 9v7"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+        'nieuws' => '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4"/>',
+        'gegevens' => '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>',
+        'versies' => '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 9M4.5 4.5V9H9M12 8v4.5l3 1.8"/>',
+        'gebruikers' => '<circle cx="9" cy="9" r="3.2"/><path d="M3 19c0-3.3 2.7-5 6-5s6 1.700 6 5M16 6.200a3 3 0 0 1 0 5.600M17.500 14.500c2.100.6 3.500 2.100 3.500 4.500"/>',
+        'sleutel' => '<circle cx="8.5" cy="14.5" r="3.5"/><path d="m11 12 7.500-7.500M15.500 7.500l2.500 2.500"/>',
+        'zoek' => '<circle cx="11" cy="11" r="6"/><path d="m15.500 15.500 4.500 4.500"/>',
+        'maan' => '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>',
+        'beweging' => '<path d="M3 8h10M3 12h14M3 16h8M17 8l4 4-4 4"/>',
+        'uit' => '<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/>',
+        'site' => '<path d="M13 5h6v6M19 5l-9 9M17 14v5H5V7h5"/>',
+        'menu' => '<path d="M4 8h16M4 16h16"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'greep' => '<path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01"/>',
+        'foto' => '<path d="M4 6h16v13H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9.500" r="1.300"/>',
+        'vink' => '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+    ][$n];
+    return '<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true">' . $p . '</svg>';
+}
+
+/* alles waar Ctrl+K naar kan zoeken */
+function zoekdata(array $D): string
+{
+    $z = [];
+    foreach (LIJSTEN as $r => [$t, $nieuw]) {
+        $z[] = ['t' => $nieuw, 's' => 'Toevoegen', 'u' => veilig_pad(['s' => 'bewerk', 'r' => $r]), 'i' => 'plus'];
+        $z[] = ['t' => $t, 's' => 'Lijst', 'u' => veilig_pad(['s' => 'lijst', 'r' => $r])];
+        foreach ($D[$r] as $x) $z[] = ['t' => titel_van($x), 's' => $r === 'nieuws' ? 'Nieuws, ' . datum_nl($x['datum']) : trim(LIJSTEN[$r][0] . ', ' . ($x['ring'] ?? ''), ', '), 'u' => veilig_pad(['s' => 'bewerk', 'r' => $r, 'id' => $x['id']]), 'p' => pagina_van($r, $x), 'f' => $r === 'nieuws' ? '' : '../' . (!empty($x['foto']) ? $x['foto'] : STANDAARD_FOTO)];
+    }
+    foreach (['gegevens' => 'Contactgegevens', 'versies' => 'Vorige versies', 'wachtwoord' => 'Wachtwoord aanpassen'] as $s => $t) $z[] = ['t' => $t, 's' => 'Beheer', 'u' => veilig_pad(['s' => $s])];
+    if (is_baas()) $z[] = ['t' => 'Gebruikers', 's' => 'Beheer', 'u' => veilig_pad(['s' => 'gebruikers'])];
+    return json_encode($z, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+}
+
 function scherm(string $titel, string $inhoud, string $nu = ''): void
 {
     $ik = gebruiker(); $e = 'esc';
-    $v = substr(md5(md5_file(__DIR__ . '/beheer.css') . md5_file(__DIR__ . '/beheer.js')), 0, 8);
+    $v = substr(md5(md5_file(__DIR__ . '/beheer.css') . md5_file(__DIR__ . '/beheer.js') . md5_file(__DIR__ . '/thema.js')), 0, 8);
     $flits = '';
     if (!empty($_SESSION['flits'])) {
-        [$t, $soort, $link] = $_SESSION['flits']; unset($_SESSION['flits']);
-        $flits = '<p class="melding is-' . esc($soort) . '" role="status">' . esc($t) . ($link ? ' <a href="../' . esc($link) . '" target="_blank" rel="noopener">Bekijk op de site</a>' : '') . '</p>';
+        [$t, $soort, $link, $terug] = $_SESSION['flits'] + ['', 'ok', '', '']; unset($_SESSION['flits']);
+        $flits = '<div class="toast is-' . esc($soort) . '" role="status"' . ($soort === 'ok' ? ' data-toast' : '') . '>' . ($soort === 'ok' ? icoon('vink') : '') . '<span>' . esc($t) . ($link ? ' <a href="../' . esc($link) . '" target="_blank" rel="noopener">Bekijk op de site</a>' : '') . '</span>' . ($ik && $terug ? knopje('ongedaan', ['kopie' => $terug, 'waar' => $nu], 'Ongedaan maken') : '') . '</div>';
     }
-    $nav = '';
+    $merk = MERK; $zij = ''; $balk = ''; $zoek = '';
     if ($ik) {
-        $punten = ['' => ['Overzicht', []]];
-        foreach (LIJSTEN as $r => $l) $punten[$r] = [$l[0], ['s' => 'lijst', 'r' => $r]];
-        $punten += ['gegevens' => ['Contactgegevens', ['s' => 'gegevens']], 'versies' => ['Vorige versies', ['s' => 'versies']]];
-        if (is_baas()) $punten['gebruikers'] = ['Gebruikers', ['s' => 'gebruikers']];
-        foreach ($punten as $k => [$t, $q]) $nav .= '<a href="' . esc(veilig_pad($q)) . '"' . ((string) $k === $nu ? ' aria-current="page"' : '') . '>' . $t . '</a>';
-        $nav = '<nav class="zij" aria-label="Beheer">' . $nav . '</nav>';
+        $D = inhoud(); $nav = '';
+        $punten = ['' => ['Overzicht', [], 'huis', null]];
+        foreach (LIJSTEN as $r => $l) $punten[$r] = [$l[0], ['s' => 'lijst', 'r' => $r], $r, count($D[$r])];
+        $punten += ['gegevens' => ['Contactgegevens', ['s' => 'gegevens'], 'gegevens', null], 'versies' => ['Vorige versies', ['s' => 'versies'], 'versies', null]];
+        if (is_baas()) $punten['gebruikers'] = ['Gebruikers', ['s' => 'gebruikers'], 'gebruikers', null];
+        foreach ($punten as $k => [$t, $q, $i, $n]) $nav .= ($k === 'gegevens' ? '<hr>' : '') . '<a href="' . esc(veilig_pad($q)) . '"' . ((string) $k === $nu ? ' aria-current="page"' : '') . '>' . icoon($i) . "<span>{$t}</span>" . ($n === null ? '' : "<b>{$n}</b>") . '</a>';
+        $uit = '<form method="post" action="./">' . sleutel() . '<input type="hidden" name="actie" value="uitloggen"><button type="submit">' . icoon('uit') . '<span>Uitloggen</span></button></form>';
+        $zij = '<aside class="zij" id="zij"><a class="merk" href="./">' . $merk . '<span>Team Noel-Willockx</span></a><nav aria-label="Beheer"><i class="zweef"></i><i class="glij"></i>' . $nav . '</nav><div class="zij-voet"><button type="button" class="profiel" data-profiel aria-expanded="false" aria-controls="profiel"><em class="letter">' . esc(function_exists('mb_substr') ? mb_strtoupper(mb_substr($ik['naam'], 0, 1)) : strtoupper($ik['naam'][0])) . '</em><span>' . esc($ik['naam']) . '</span><svg class="icoon pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 14 4-4 4 4"/></svg></button><div class="lade" id="profiel" inert><div>'
+            . '<button type="button" data-thema aria-pressed="false">' . icoon('maan') . '<span>Donkere modus</span><i class="schuif"></i></button>'
+            . '<button type="button" data-beweging aria-pressed="false">' . icoon('beweging') . '<span>Animaties</span><i class="schuif"></i></button>'
+            . '<a href="./?s=wachtwoord"' . ($nu === 'wachtwoord' ? ' aria-current="page"' : '') . '>' . icoon('sleutel') . '<span>Wachtwoord</span></a>' . $uit
+            . '</div></div><p>Beheer door AW Webdesign</p></div></aside>';
+        $balk = '<header class="balk"><button class="rond menu" type="button" data-menu aria-expanded="false" aria-controls="zij" aria-label="Menu">' . icoon('menu') . '</button>'
+            . '<button class="zoekknop" type="button" data-zoek>' . icoon('zoek') . '<span>Zoek een duif of kies een actie</span><kbd>Ctrl K</kbd></button>'
+            . '<a class="site-link" href="../index.html" target="_blank" rel="noopener"><span>Bekijk de site</span>' . icoon('site') . '</a></header>';
+        $zoek = '<dialog class="zoek" id="zoek" aria-label="Zoeken"><div class="zoek-veld">' . icoon('zoek') . '<input type="text" role="combobox" aria-expanded="true" aria-controls="treffers" aria-label="Zoeken" placeholder="Naam, ringnummer of actie" autocomplete="off" spellcheck="false"></div><ul id="treffers" role="listbox" aria-label="Resultaten"></ul></dialog>'
+            . '<script type="application/json" id="zoekdata">' . zoekdata($D) . '</script>';
+    } else {
+        $balk = '<header class="balk"><a class="merk" href="./">' . $merk . '<span>Team Noel-Willockx</span></a></header>';
     }
-    $rechts = $ik ? '<div class="balk-rechts"><a href="../index.html" target="_blank" rel="noopener">Bekijk de site</a><a href="./?s=wachtwoord">' . esc($ik['naam']) . '</a>' . knopje('uitloggen', [], 'Uitloggen') . '</div>' : '';
     $klasse = $ik ? 'binnen' : 'buiten';
-    $merk = MERK;
     echo <<<HTML
 <!doctype html>
 <html lang="nl">
@@ -274,17 +357,21 @@ function scherm(string $titel, string $inhoud, string $nu = ''): void
 <meta name="robots" content="noindex">
 <title>{$e($titel)} | Beheer Team Noel-Willockx</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="thema.js?v={$v}"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="beheer.css?v={$v}">
 <script defer src="beheer.js?v={$v}"></script>
 </head>
 <body class="{$klasse}">
-<header class="balk"><a class="merk" href="./">{$merk}<span>Beheer</span></a>{$rechts}</header>
-{$nav}
+{$zij}
+<div class="vlak">
+{$balk}
 <main>
-{$flits}
 {$inhoud}
 </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite">{$flits}</div>
+{$zoek}
 <dialog class="vraag" id="vraag"><p></p><div><button class="knop is-rood" type="button" data-ja>Ja, doe maar</button><button class="tekstknop" type="button" data-nee>Annuleren</button></div></dialog>
 </body>
 </html>
@@ -335,41 +422,93 @@ HTML);
 function mini(array $x): string { return '<img src="../' . esc(!empty($x['foto']) ? $x['foto'] : STANDAARD_FOTO) . '" alt="" width="64" height="64" loading="lazy">'; }
 function voorbeeld_label(array $x): string { return !empty($x['voorbeeld']) ? '<em class="label">Voorbeeld</em>' : ''; }
 
+function site_venster(string $pad, string $titel, bool $wacht = false): string
+{
+    return '<div class="venster" data-venster' . ($wacht ? '' : ' data-bewerkbaar') . '><div class="venster-balk"><i></i><i></i><i></i><span>' . esc($titel) . '</span>' . ($wacht ? '' : '<a class="venster-knop" data-deze hidden></a>') . '<div class="keuze" role="group" aria-label="Formaat"><button type="button" data-formaat="1440" aria-pressed="true">Computer</button><button type="button" data-formaat="390" aria-pressed="false">Telefoon</button></div></div>'
+        . '<div class="venster-in"><iframe ' . ($wacht ? 'data-src' : 'src') . '="../' . esc($pad) . '" title="' . esc($titel) . '"></iframe></div></div>';
+}
+
+/* wat er nog ontbreekt bij de echte duiven */
+function te_doen(array $D): array
+{
+    $doe = []; $klaar = 0; $totaal = 0;
+    foreach (['breeders', 'racers', 'oneloft', 'strains'] as $r) foreach ($D[$r] as $x) {
+        if (!empty($x['voorbeeld'])) continue;
+        $mis = [];
+        $kijk = ['foto' => 'foto'] + ($r === 'strains' ? [] : ['pedigree' => 'pedigree', 'uitslagen' => 'extra uitslagen']);
+        foreach ($kijk as $k => $t) { $totaal++; if (empty($x[$k])) $mis[] = $t; else $klaar++; }
+        if ($mis) $doe[] = [$r, $x, $mis];
+    }
+    return [$doe, $totaal ? (int) round(100 * $klaar / $totaal) : 100];
+}
+
 function pagina_overzicht(): void
 {
     $D = inhoud(); $e = 'esc'; $tegels = ''; $n = 0;
     foreach (LIJSTEN as $r => $l) {
         $n += count(array_filter($D[$r], fn($x) => !empty($x['voorbeeld'])));
-        $aantal = count($D[$r]);
-        $tegels .= '<li><a class="tegel" href="' . esc(veilig_pad(['s' => 'lijst', 'r' => $r])) . "\"><strong>{$l[0]}</strong><span>{$aantal} op de site</span></a><a class=\"plus\" href=\"" . esc(veilig_pad(['s' => 'bewerk', 'r' => $r])) . "\">{$l[1]}</a></li>";
+        $aantal = count($D[$r]); $stapel = '';
+        if ($r !== 'nieuws') foreach (array_slice($D[$r], 0, 3) as $x) $stapel .= mini($x);
+        $tegels .= '<li class="tegel" data-gloed><a class="tegel-link" href="' . esc(veilig_pad(['s' => 'lijst', 'r' => $r])) . '">' . icoon($r) . "<strong data-tel=\"{$aantal}\">{$aantal}</strong><span>{$l[0]}</span></a><div class=\"stapel\" aria-hidden=\"true\">{$stapel}</div>"
+            . '<a class="rond plus" href="' . esc(veilig_pad(['s' => 'bewerk', 'r' => $r])) . "\" aria-label=\"{$l[1]}\" title=\"{$l[1]}\">" . icoon('plus') . '</a></li>';
     }
-    $weg = $n ? '<section class="kader"><h2>Voorbeelden</h2><p>Er staan nog ' . $n . ' voorbeelden met verzonnen gegevens op de site. Verwijder ze voor de site aan bezoekers getoond wordt.</p>'
+    [$doe, $pct] = te_doen($D);
+    $lijst = '';
+    foreach (array_slice($doe, 0, 5) as [$r, $x, $mis]) $lijst .= '<li><a href="' . esc(veilig_pad(['s' => 'bewerk', 'r' => $r, 'id' => $x['id']])) . '">' . mini($x) . '<span><strong>' . esc($x['naam']) . '</strong><span>Nog geen ' . esc(implode(', ', $mis)) . '</span></span></a></li>';
+    $meer = count($doe) > 5 ? '<p class="stil">En nog ' . (count($doe) - 5) . ' andere.</p>' : '';
+    $lijst = $lijst !== '' ? "<ul class=\"doe\">{$lijst}</ul>{$meer}" : '<p class="stil">Alles is ingevuld. Mooi zo.</p>';
+    $ring = '<svg class="ring" viewBox="0 0 80 80" role="img" aria-label="' . $pct . ' procent ingevuld"><circle cx="40" cy="40" r="34"/><circle cx="40" cy="40" r="34" pathLength="100" stroke-dasharray="' . $pct . ' 100" transform="rotate(-90 40 40)"' . ($pct ? '' : ' stroke="none"') . '/><text x="40" y="46" text-anchor="middle">' . $pct . '%</text></svg>';
+    $recent = '';
+    foreach (array_slice(kopieen(), 0, 5) as $k) {
+        try { $x = lees_data(KOPIEEN . '/' . $k); } catch (Melding) { continue; }
+        $dag = date('Y-m-d', $x['tijd']);
+        $recent .= '<li><strong>' . esc($x['voor']) . '</strong><span>' . esc(($dag === date('Y-m-d') ? 'Vandaag' : datum_nl($dag)) . ' om ' . date('H:i', $x['tijd']) . ($x['door'] ? ', ' . $x['door'] : '')) . '</span></li>';
+    }
+    $recent = $recent !== '' ? "<ol class=\"recent\">{$recent}</ol><p><a href=\"./?s=versies\">Alle vorige versies</a></p>" : '<p class="stil">Hier zie je straks wie wat aanpaste.</p>';
+    $weg = $n ? '<section class="kaartje is-let"><h2>Voorbeelden</h2><p>Er staan nog ' . $n . ' voorbeelden met verzonnen gegevens op de site. Verwijder ze voor de site aan bezoekers getoond wordt.</p>'
         . knopje('voorbeelden_weg', [], 'Alle voorbeelden verwijderen', 'knop is-rand', "Alle {$n} voorbeelden van de site verwijderen? Je echte duiven en berichten blijven staan.") . '</section>' : '';
+    $u = (int) date('G'); $groet = $u < 6 ? 'Goedenacht' : ($u < 12 ? 'Goedemorgen' : ($u < 18 ? 'Goedemiddag' : 'Goedenavond'));
+    $venster = site_venster('index.html', 'Klik op je site om iets aan te passen');
+    $nieuw = '';
+    foreach (LIJSTEN as $r => $l) $nieuw .= '<li><a href="' . esc(veilig_pad(['s' => 'bewerk', 'r' => $r])) . '">' . icoon($r) . "{$l[1]}</a></li>";
+    $plus = icoon('plus');
     scherm('Overzicht', <<<HTML
-<h1>Dag {$e(gebruiker()['naam'])}</h1>
-<p class="intro">Kies wat je wil aanpassen. Na een klik op Opslaan staat het meteen op de site.</p>
+<div class="kopregel"><div><h1>{$groet}, {$e(gebruiker()['naam'])}</h1>
+<p class="intro">Kies wat je wil aanpassen. Na een klik op Opslaan staat het meteen op de site.</p></div>
+<details class="toevoeg"><summary class="knop">{$plus}Toevoegen</summary><ul>{$nieuw}</ul></details></div>
 <ul class="tegels">{$tegels}</ul>
-{$weg}
+<div class="bord">
+  <div>{$venster}</div>
+  <div class="bord-zij">
+    <section class="kaartje"><div class="kaartje-kop"><h2>Nog aan te vullen</h2>{$ring}</div>{$lijst}</section>
+    {$weg}
+    <section class="kaartje"><h2>Laatst aangepast</h2>{$recent}</section>
+  </div>
+</div>
 HTML);
 }
 
 function pagina_lijst(string $r): void
 {
-    $lijst = inhoud()[$r]; [$titel, $nieuw] = LIJSTEN[$r]; $rijen = '';
+    $lijst = inhoud()[$r]; [$titel, $nieuw] = LIJSTEN[$r]; $rijen = ''; $n = count($lijst);
     if ($r === 'nieuws') usort($lijst, fn($a, $b) => strcmp($b['datum'], $a['datum']));
     foreach ($lijst as $i => $x) {
         $naam = titel_van($x);
         $sub = $r === 'nieuws' ? datum_nl($x['datum']) : str_replace('-', "\u{2011}", $x['ring'] ?? '');
-        $orde = $r === 'nieuws' ? '' : '<div class="orde">'
-            . ($i > 0 ? knopje('verplaats', ['r' => $r, 'id' => $x['id'], 'stap' => 'op'], '↑', 'pijl', '', "{$naam} naar voren") : '<span class="pijl"></span>')
-            . ($i < count($lijst) - 1 ? knopje('verplaats', ['r' => $r, 'id' => $x['id'], 'stap' => 'neer'], '↓', 'pijl', '', "{$naam} naar achteren") : '<span class="pijl"></span>') . '</div>';
-        $rijen .= '<li><a class="rij-link" href="' . esc(veilig_pad(['s' => 'bewerk', 'r' => $r, 'id' => $x['id']])) . '">' . ($r === 'nieuws' ? '' : mini($x)) . '<span><strong>' . esc($naam) . '</strong><span>' . esc($sub) . voorbeeld_label($x) . '</span></span></a>' . $orde
+        $mis = '';
+        if ($r !== 'nieuws' && empty($x['voorbeeld'])) foreach (['foto' => 'Geen foto', 'pedigree' => 'Geen pedigree'] as $k => $t) if (empty($x[$k]) && !($k === 'pedigree' && $r === 'strains')) $mis .= "<em class=\"label is-stil\">{$t}</em>";
+        $orde = $r === 'nieuws' || $n < 2 ? '' : '<div class="orde">'
+            . knopje('verplaats', ['r' => $r, 'id' => $x['id'], 'stap' => 'op'], '↑', 'rond', '', "{$naam} naar voren")
+            . knopje('verplaats', ['r' => $r, 'id' => $x['id'], 'stap' => 'neer'], '↓', 'rond', '', "{$naam} naar achteren") . '</div>';
+        $greep = $orde ? '<span class="greep" data-greep title="Sleep om te verplaatsen" aria-hidden="true">' . icoon('greep') . '</span>' : '';
+        $rijen .= '<li data-id="' . esc($x['id']) . '" data-zoektekst="' . esc(klein($naam . ' ' . ($x['ring'] ?? ''))) . '">' . $greep . '<a class="rij-link" href="' . esc(veilig_pad(['s' => 'bewerk', 'r' => $r, 'id' => $x['id']])) . '">' . ($r === 'nieuws' ? '' : mini($x)) . '<span><strong>' . esc($naam) . '</strong><span>' . esc($sub) . '</span></span><span class="labels">' . voorbeeld_label($x) . $mis . '</span></a>' . $orde
             . knopje('verwijder', ['r' => $r, 'id' => $x['id']], 'Verwijderen', 'tekstknop is-rood', "{$naam} van de site verwijderen?", "{$naam} verwijderen") . '</li>';
     }
-    $rijen = $rijen !== '' ? "<ul class=\"rijen\">{$rijen}</ul>" : '<p class="leeg">Hier staat nog niets.</p>';
+    $rijen = $rijen !== '' ? '<ul class="rijen"' . ($r === 'nieuws' ? '' : " data-sorteer=\"{$r}\" data-sleutel=\"" . esc($_SESSION['sleutel']) . '"') . ">{$rijen}</ul><p class=\"leeg\" data-niets hidden>Niets gevonden.</p>" : '<p class="leeg">Hier staat nog niets. Klik op ' . $nieuw . ' om te beginnen.</p>';
+    $filter = $n > 4 ? '<label class="filter">' . icoon('zoek') . '<input type="search" data-filter placeholder="Zoek in deze lijst" aria-label="Zoek in deze lijst"></label>' : '';
     $url = esc(veilig_pad(['s' => 'bewerk', 'r' => $r]));
-    $uitleg = $r === 'nieuws' ? 'Het nieuwste bericht staat vooraan. De eerste drie staan ook op de homepage.' : 'De volgorde hier is ook de volgorde op de site.';
-    scherm($titel, "<div class=\"kopregel\"><div><h1>{$titel}</h1><p class=\"intro\">{$uitleg}</p></div><a class=\"knop\" href=\"{$url}\">{$nieuw}</a></div>{$rijen}", $r);
+    $uitleg = $r === 'nieuws' ? 'Het nieuwste bericht staat vooraan. De eerste drie staan ook op de homepage.' : 'Sleep om de volgorde op de site te kiezen.';
+    scherm($titel, "<div class=\"kopregel\"><div><h1>{$titel}</h1><p class=\"intro\">{$uitleg}</p></div><a class=\"knop\" href=\"{$url}\">" . icoon('plus') . "{$nieuw}</a></div>{$filter}{$rijen}", $r);
 }
 
 /* ---------- formulier ---------- */
@@ -398,9 +537,21 @@ function bestand_veld(string $naam, string $label, string $nu, array $f, bool $p
     $weg = $nu === '' ? '' : '<label class="vink"><input type="checkbox" name="' . $naam . '_weg" value="1"><span>Verwijderen</span></label>';
     $accept = 'image/jpeg,image/png,image/webp' . ($pdf ? ',application/pdf' : '');
     $fout = isset($f[$naam]) ? '<small class="fout">' . esc($f[$naam]) . '</small>' : '';
-    return '<div class="veld bestand" data-bestand><span id="l-' . $naam . '">' . esc($label) . ' <i>optioneel</i></span><div class="bestand-nu" data-toon>' . $toon . '</div>'
-        . '<input type="hidden" name="' . $naam . '_nu" value="' . esc($nu) . '"><input type="file" name="' . $naam . '" accept="' . $accept . '" aria-labelledby="l-' . $naam . '" data-max="' . max_upload() . '" data-zijde="' . ($pdf ? 2800 : 2000) . '">'
+    return '<div class="veld bestand" data-bestand><span id="l-' . $naam . '">' . esc($label) . ' <i>optioneel</i></span>'
+        . '<label class="sleepvak"><div class="bestand-nu" data-toon>' . $toon . '</div><span class="sleep-tekst">' . icoon('foto') . '<span><u>Kies een bestand</u> of sleep het hierheen</span></span>'
+        . '<input type="file" name="' . $naam . '" accept="' . $accept . '" aria-labelledby="l-' . $naam . '" data-max="' . max_upload() . '" data-zijde="' . ($pdf ? 2800 : 2000) . '"></label><input type="hidden" name="' . $naam . '_nu" value="' . esc($nu) . '">'
         . '<small>' . ($pdf ? 'Een pdf of een foto' : 'Een foto: jpg, png of webp') . ", hoogstens {$mb} MB.</small><small class=\"fout\" data-fout hidden></small>{$fout}{$weg}</div>";
+}
+
+/* rechts naast het formulier: zo ziet het er op de site uit, terwijl je typt */
+function voorbeeld_paneel(string $r, string $id, array $x): string
+{
+    $kaart = $r === 'nieuws'
+        ? '<div class="zo zo-bericht"><time data-zo="datum"></time><strong data-zo="titel"></strong><p data-zo="intro"></p></div>'
+        : '<div class="zo zo-duif"><div class="zo-foto"><img data-zo-foto data-standaard="../' . STANDAARD_FOTO . '" src="../' . esc(!empty($x['foto']) ? $x['foto'] : STANDAARD_FOTO) . '" alt=""></div><strong data-zo="naam"></strong><span data-zo="ring"></span><div data-zo-regels="onderFoto"></div></div><div class="zo zo-lijst" data-zo-uitslagen hidden><strong>Uitslagen</strong><ul></ul></div>';
+    $pagina = $id === '' ? '' : site_venster(pagina_van($r, ['id' => $id] + $x), 'Zoals nu op de site', true);
+    $tabs = $id === '' ? '' : '<div class="keuze" role="group" aria-label="Voorbeeld"><button type="button" data-toont="kaart" aria-pressed="true">Terwijl je typt</button><button type="button" data-toont="pagina" aria-pressed="false">Op de site</button></div>';
+    return "<aside class=\"voorbeeld\" data-voorbeeld=\"{$r}\" aria-label=\"Voorbeeld\"><div class=\"voorbeeld-kop\"><h2>Voorbeeld</h2>{$tabs}</div><div data-vak=\"kaart\">{$kaart}</div><div data-vak=\"pagina\" hidden>{$pagina}</div></aside>";
 }
 
 function pagina_bewerk(string $r, string $id, ?array $x = null, array $f = []): void
@@ -434,6 +585,7 @@ function pagina_bewerk(string $r, string $id, ?array $x = null, array $f = []): 
             . '</fieldset><fieldset><legend>' . ($strain ? 'Pagina van de bloedlijn' : 'Pagina van de duif') . '</legend>'
             . veld('uitslagen', 'Meer uitslagen', $w('uitslagen'), $f, ['rijen' => 8, 'hulp' => 'Een uitslag per regel. Wat na een | staat, komt rechts: 1e Prov. Melun | 3 204 duiven'])
             . ($strain ? '' : bestand_veld('pedigree', 'Pedigree', $w('pedigree'), $f, true))
+            . veld('nakomelingen', 'Nakomelingen', $w('nakomelingen'), $f, ['rijen' => 5, 'hulp' => 'Een per regel, met het resultaat na een |, bijvoorbeeld: Grizzle Farao, BE22-6104565 | 1e Nat. Brive. Duiven op de site met deze duif als vader of moeder komen er vanzelf bij.'])
             . veld('video', 'Video', $w('video'), $f, ['voorbeeld' => 'https://www.youtube.com/watch?v=', 'hulp' => 'Plak de link van een video op YouTube.'])
             . veld('tekst', 'Verhaal', $w('tekst'), $f, ['rijen' => 7, 'hulp' => 'Laat een lege regel tussen twee alinea\'s.'])
             . '</fieldset><details' . (array_intersect_key($f, ['jaar' => 1]) ? ' open' : '') . '><summary>Kenmerken' . ($strain ? '' : ' en ouders') . '</summary><div class="binnenin">'
@@ -450,14 +602,18 @@ function pagina_bewerk(string $r, string $id, ?array $x = null, array $f = []): 
     $site = $nieuw ? '' : '<a class="tekstknop" href="../' . esc(pagina_van($r, ['id' => $id] + $x)) . '" target="_blank" rel="noopener">Bekijk op de site</a>';
     $s = sleutel();
     $idVeilig = esc($id);
+    $paneel = voorbeeld_paneel($r, $id, $x);
     $h1 = esc($titel ?: LIJSTEN[$r][0]);
     scherm($titel ?: LIJSTEN[$r][0], '<p class="terug"><a href="' . $terug . '">Terug naar ' . LIJSTEN[$r][0] . "</a></p><h1>{$h1}</h1>" . fout_blok($algemeen) . <<<HTML
+<div class="werk">
 <form class="groot" method="post" action="./" enctype="multipart/form-data" data-bewaak novalidate>{$s}
   <input type="hidden" name="actie" value="bewaar"><input type="hidden" name="r" value="{$r}"><input type="hidden" name="id" value="{$idVeilig}">
   {$velden}
   {$vb}
-  <div class="opslaan"><button class="knop" type="submit">Opslaan</button>{$site}</div>
+  <div class="opslaan"><button class="knop" type="submit">Opslaan</button><span class="staat" data-staat hidden>Nog niet opgeslagen</span>{$site}</div>
 </form>
+{$paneel}
+</div>
 HTML, $r);
 }
 
@@ -531,6 +687,7 @@ try {
             if (!hash_equals($_SESSION['sleutel'], is_string($_POST['sleutel'] ?? null) ? $_POST['sleutel'] : '')) throw new Melding('De pagina stond te lang open. Probeer opnieuw.');
             verwerk($actie);
         } catch (Melding $m) { $fout = $m->getMessage(); }
+        if ($fout !== '' && is_fetch()) antwoord(false, $fout);
     }
     if (!gebruikers()) { pagina_installatie($fout); exit; }
     if (!gebruiker()) { pagina_login($fout); exit; }

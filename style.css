@@ -319,6 +319,7 @@ html:has(.wijzer) .kaart { cursor: none; }
 .knop { text-decoration: none; }
 .knop-licht { background: var(--ivoor); color: var(--inkt); }
 .knop-licht:hover { color: var(--wit); }
+.knop-rand { background: transparent; color: var(--ivoor); box-shadow: inset 0 0 0 1px rgba(242, 239, 230, .45); }
 .kenmerken { margin: 2.2rem 0 2rem; border-top: 1px solid var(--lijn); }
 .kenmerken div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
 .kenmerken dt { color: var(--stil); }
@@ -349,6 +350,8 @@ html:has(.wijzer) .kaart { cursor: none; }
 .palmares li { display: flex; justify-content: space-between; gap: 1.5rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
 .palmares .volgt { color: var(--stil); }
 .palmares .veld { color: var(--stil); white-space: nowrap; }
+.palmares a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.palmares small { display: block; font-size: .92rem; color: var(--stil); }
 .ouders div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--lijn); }
 .ouders dt { color: var(--stil); }
 .ouders dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem 1rem; text-align: right; }

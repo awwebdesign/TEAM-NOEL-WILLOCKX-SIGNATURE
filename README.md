@@ -24,7 +24,7 @@ De klant logt in op `/beheer/`, past iets aan en klikt op **Opslaan**. De site s
 ### Eerste keer online zetten (Combell)
 
 1. Zet in het controlepaneel PHP op 8.0 of hoger en zet het SSL-certificaat (https) aan.
-2. Upload alles naar de webmap (meestal `www`), **behalve** `_oud`, `.git`, `.claude`, `.gitignore` en `README.md`. Neem de verborgen `.htaccess`-bestanden wel mee.
+2. Upload alles naar de webmap (meestal `www`), **behalve** `_oud`, `_aw-cms`, `.git`, `.claude`, `.gitignore` en `README.md`. Neem de verborgen `.htaccess`-bestanden wel mee.
 3. Open `https://<domein>/beheer/`. Er wordt een installatiecode gevraagd.
 4. Open via Combell (bestandsbeheer of FTP) het bestand `beheer/inhoud/installatiecode.php`, neem de code over en kies je eigen login. Het bestand verdwijnt daarna vanzelf.
 5. Maak bij **Gebruikers** een login met de rol *Klant* en geef die aan de klant.
@@ -55,7 +55,17 @@ Open daarna één keer het beheer: het merkt dat er nieuwe bestanden zijn en bou
 - Een voorbeeld herken je aan het label *Voorbeeld*. Zolang er voorbeelden zijn, staat onderaan de site dat het een conceptontwerp is.
 - **Wachtwoord vergeten:** een beheerder geeft een nieuw bij Gebruikers. Is de beheerder het zelf kwijt, verwijder dan `beheer/inhoud/gebruikers.php` op de server en begin opnieuw bij stap 3. De inhoud blijft staan.
 - **Openingsfoto:** `HERO_FOTO` en `HERO_VRIJ` in `beheer/bouw.php`, dezelfde foto met en zonder achtergrond, even groot (3:2) en exact op elkaar.
+- **Nakomelingen:** elke duif heeft een knop en een lijst. Wat de klant zelf intypt staat bovenaan; duiven op de site waarvan het ringnummer van vader of moeder klopt, komen er vanzelf bij.
 - Het vorige bouwscript (`data.js` en `build.mjs`) staat in `_oud/bouwscript/` en wordt niet meer gebruikt.
+
+## Startpagina van het CMS (`_aw-cms/`)
+
+De losse startpagina van AW Webdesign: laadscherm, keuze van de website en dan de login van die site. Wie op dat toestel nog nooit een website koos, ziet eerst de titelpagina; daarna gaat het laadscherm rechtstreeks naar de keuze. Hoort niet bij de site van de klant, maar op een eigen (sub)domein van AW Webdesign, bijvoorbeeld `cms.awwebdesign.be`.
+
+- Upload de inhoud van `_aw-cms/` naar dat (sub)domein.
+- Vervang in `index.html` het adres `../beheer/` door `https://<domein>/beheer/`.
+- Een site toevoegen: kopieer een `<li>` in de lijst en zet een liggende foto in `images/`. Verwijder de regels met `is-voorbeeld`.
+- De lijst is openbaar: wie de pagina opent, ziet welke klanten erop staan.
 
 ## Preview
 

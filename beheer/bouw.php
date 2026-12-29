@@ -461,6 +461,28 @@ HTML);
         return "<video controls playsinline preload=\"metadata\" poster=\"{$e($this->fotoVan($d))}\"><source src=\"{$e($v)}\" type=\"video/mp4\">Je browser kan deze video niet afspelen.</video>";
     }
 
+    /* nakomelingen: wat er ingevuld is, plus elke duif op de site die deze duif als vader of moeder heeft */
+    private function nakomelingen(array $d): string
+    {
+        $rijen = ''; $getoond = [];
+        $rij = fn(string $naam, string $ring, string $rechts) => '<li><span>' . $naam . ($ring !== '' ? '<small>' . esc($ring) . '</small>' : '') . '</span>' . ($rechts !== '' ? '<span class="veld">' . esc($rechts) . '</span>' : '') . '</li>';
+        $link = fn(array $hit) => '<a href="' . esc(duif_url($hit[0], $hit[1])) . '">' . esc($hit[1]['naam']) . '</a>';
+        foreach (regels($d['nakomelingen'] ?? '') as $t) {
+            [$links, $rechts] = array_map('trim', explode('|', $t, 2)) + ['', ''];
+            $hit = null;
+            foreach ($this->opRing as $ring => $h) if ((string) $ring !== '' && stripos($links, (string) $ring) !== false) { $hit = $h; $getoond[(string) $ring] = true; break; }
+            $rijen .= $hit ? $rij($link($hit), (string) $hit[1]['ring'], $rechts) : $rij(esc($links), '', $rechts);
+        }
+        $eigen = $d['ring'] ?? '';
+        if ($eigen !== '') foreach (['breeders', 'racers', 'oneloft'] as $c) foreach ($this->D[$c] as $x) {
+            $ring = $x['ring'] ?? '';
+            if (isset($getoond[$ring]) || $ring === $eigen || (($x['vader']['ring'] ?? '') !== $eigen && ($x['moeder']['ring'] ?? '') !== $eigen)) continue;
+            $getoond[$ring] = true;
+            $rijen .= $rij($link([$c, $x]), $ring, RUBRIEKEN[$c]['enkel']);
+        }
+        return $rijen;
+    }
+
     private function duif(string $cat, int $i): string
     {
         $e = 'esc'; $r = RUBRIEKEN[$cat]; $lijst = $this->D[$cat]; $d = $lijst[$i]; $n = count($lijst);
@@ -491,6 +513,18 @@ HTML);
 
         $toonVideo = !($strain && $echt) || !empty($d['video']);
         $pedKnop = $strain ? '' : '<a class="knop knop-licht" href="' . esc(pedigree_url($cat, $d)) . '">Pedigree</a>';
+        $nak = $this->nakomelingen($d);
+        $toonNak = !$strain || $nak !== '';
+        $nakLink = $toonNak || $kinderen ? '<a class="knop knop-rand" href="#' . ($toonNak ? 'nakomelingen' : 'uit-lijn') . '">Nakomelingen</a>' : '';
+        $nakIn = $nak !== '' ? "<ul class=\"palmares nakomelingen\" data-in>{$nak}</ul>" : "<p class=\"lead\" data-in>De nakomelingen van {$naam} volgen binnenkort.</p>";
+        $nakSectie = !$toonNak ? '' : <<<HTML
+<section class="licht verhaal-sectie" id="nakomelingen" aria-labelledby="nk">
+  <div class="omslag verhaal">
+    <h2 class="titel" id="nk" data-split>Nakomelingen</h2>
+    {$nakIn}
+  </div>
+</section>
+HTML;
         $videoLink = $toonVideo ? '<a class="lijnlink" href="#video">Bekijk de video</a>' : '';
         $video = !$toonVideo ? '' : <<<HTML
 <section class="licht video" id="video" aria-labelledby="vt">
@@ -572,6 +606,7 @@ HTML;
         {$dl}
         <div class="duifkop-acties" data-in>
           {$pedKnop}
+          {$nakLink}
           {$videoLink}
         </div>
       </div>
@@ -580,6 +615,8 @@ HTML;
 </section>
 
 {$video}
+
+{$nakSectie}
 
 {$verhaalSectie}
 

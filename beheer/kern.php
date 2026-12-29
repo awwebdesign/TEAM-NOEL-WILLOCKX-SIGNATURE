@@ -70,11 +70,13 @@ function bewaar(callable $wijzig, string $wat)
         $uit = $wijzig($D);
         $paginas = bouw_paginas($D);          // lukt dit niet, dan verandert er niets
         map_klaar(KOPIEEN);
-        schrijf_data(KOPIEEN . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.php', ['voor' => $wat, 'door' => gebruiker()['naam'] ?? '', 'tijd' => time(), 'inhoud' => $oud]);
+        $naam = (new DateTime())->format('Ymd-His-u') . '-' . bin2hex(random_bytes(2)) . '.php';
+        schrijf_data(KOPIEEN . '/' . $naam, ['voor' => $wat, 'door' => gebruiker()['naam'] ?? '', 'tijd' => time(), 'inhoud' => $oud]);
         $kopieen = kopieen();
         foreach (array_slice($kopieen, BEWAAR_KOPIEEN) as $k) @unlink(KOPIEEN . '/' . $k);
         schrijf_data(INHOUD . '/inhoud.php', $D);
         schrijf_paginas($paginas);
+        $GLOBALS['ongedaan'] = $naam;        // de melding kan hiermee deze wijziging terugdraaien
         return $uit;
     });
 }
